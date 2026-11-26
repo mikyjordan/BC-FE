@@ -33,6 +33,8 @@ export const LEDGER_LABELS: Record<string, string> = {
   COMPETITION_REWARD: t('components.format.premioCompetizione'),
   ADMIN_ADJUSTMENT: t('components.format.rettifica'),
   REFUND: t('components.format.rimborso'),
+  RESALE: t('components.format.rivendita'),
+  RESALE_FEE: t('components.format.tassaRivendita'),
   OTHER_REWARD: t('components.format.altroPremio'),
 };
 

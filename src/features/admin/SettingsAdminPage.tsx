@@ -31,15 +31,20 @@ function EconomyCard() {
   const update = useUpdateEconomy();
   const [initial, setInitial] = useState('');
   const [weekly, setWeekly] = useState('');
+  const [fee, setFee] = useState('');
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     if (!economy.data) return;
     setInitial(String(economy.data.initialBonus));
     setWeekly(String(economy.data.weeklyBonus));
+    setFee(String(economy.data.resaleFeePercent));
   }, [economy.data]);
+  const validPct = (v: string) => /^\d+$/.test(v) && Number(v) <= 100;
   const valid = (v: string) => /^\d+$/.test(v) && Number(v) <= 1_000_000_000_000;
-  const ok = valid(initial) && valid(weekly);
-  const changed = !!economy.data && (Number(initial) !== economy.data.initialBonus || Number(weekly) !== economy.data.weeklyBonus);
+  const ok = valid(initial) && valid(weekly) && validPct(fee);
+  const changed =
+    !!economy.data &&
+    (Number(initial) !== economy.data.initialBonus || Number(weekly) !== economy.data.weeklyBonus || Number(fee) !== economy.data.resaleFeePercent);
 
   return (
     <Card data-testid="economy-settings">
@@ -61,11 +66,16 @@ function EconomyCard() {
                 <Input type="number" min={0} step={1} value={weekly} onChange={(e) => { setSaved(false); setWeekly(e.target.value); }} />
               </Field>
             </div>
+            <div style={{ flex: '1 1 220px' }}>
+              <Field label={t('admin.settingsAdminPage.tassaRivendita')} hint={t('admin.settingsAdminPage.tassaRivenditaNota')} error={validPct(fee) ? undefined : t('admin.settingsAdminPage.percentualeNonValida')}>
+                <Input type="number" min={0} max={100} step={1} value={fee} data-testid="resale-fee" onChange={(e) => { setSaved(false); setFee(e.target.value); }} />
+              </Field>
+            </div>
           </Stack>
           {update.error && <Alert $tone="error">{update.error.message}</Alert>}
           {saved && <Alert $tone="success">{t('admin.settingsAdminPage.bonusSalvati')}</Alert>}
           <div>
-            <Button disabled={!ok || !changed || update.isPending} onClick={() => update.mutate({ initialBonus: Number(initial), weeklyBonus: Number(weekly) }, { onSuccess: () => setSaved(true) })}>
+            <Button disabled={!ok || !changed || update.isPending} onClick={() => update.mutate({ initialBonus: Number(initial), weeklyBonus: Number(weekly), resaleFeePercent: Number(fee) }, { onSuccess: () => setSaved(true) })}>
               {t('admin.settingsAdminPage.salvaBonus')}
             </Button>
           </div>

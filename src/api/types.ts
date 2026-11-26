@@ -139,8 +139,8 @@ export interface Holding {
   title: string;
   posterUrl: string | null;
   available: boolean;
-  /** OPEN posseduto · REDEEMED riscattato · REFUNDED rimborsato (film cancellato). */
-  status: 'OPEN' | 'REDEEMED' | 'REFUNDED';
+  /** OPEN posseduto · REDEEMED riscattato · REFUNDED rimborsato (film cancellato) · SOLD rivenduto. */
+  status: 'OPEN' | 'REDEEMED' | 'REFUNDED' | 'SOLD';
   units: number;
   purchasePrice: number;
   totalInvested: number;
@@ -158,6 +158,12 @@ export interface Holding {
   redeemedBy: 'USER' | 'AUTO' | null;
   refundedAt: string | null;
   refundedAmount: number | null;
+  soldAt: string | null;
+  /** Rivendita: quanto è tornato nel wallet (speso − tassa) e la tassa trattenuta. */
+  resaleAmount: number | null;
+  resaleFee: number | null;
+  /** Solo partecipazioni aperte: si può rivendere ora? quanto torna? */
+  resale: ResaleQuote | null;
   /** Solo film: uscita nelle sale "AAAA-MM-GG". */
   releaseDate: string | null;
   movieDeleted: boolean;
@@ -178,6 +184,26 @@ export interface LedgerEntry {
   tvSeasonId: string | null;
   relatedTransactionId: string | null;
   createdAt: string;
+}
+
+export interface ResaleQuote {
+  allowed: boolean;
+  feePercent: number;
+  fee: number;
+  /** Quanto torna nel wallet: speso − tassa. */
+  net: number;
+  closesAt: string | null;
+  reason: string | null;
+}
+
+export interface ResaleResult {
+  replayed: boolean;
+  holdingId: string;
+  invested: number;
+  feePercent: number;
+  fee: number;
+  amount: number;
+  balanceAfter: number;
 }
 
 export interface RedeemResult {
@@ -303,6 +329,8 @@ export interface BoxOfficeWindow {
 export interface EconomySettings {
   initialBonus: number;
   weeklyBonus: number;
+  /** Tassa di rivendita, % su quanto speso. */
+  resaleFeePercent: number;
 }
 
 export interface UserDeletionPreview {

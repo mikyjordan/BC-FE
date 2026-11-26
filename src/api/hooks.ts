@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, newIdempotencyKey } from './client';
-import type { AdminContent, AdminSeason, AdminUserRow, AuditEntry, BoxOfficeReading, BoxOfficeWindow, ContentKindPath, ContentNotificationStats, EconomySettings, Features, Holding, HomeResponse, LedgerEntry, Me, Paginated, PublicMovie, PublicSeries, PublicationStatus, PurchaseResult, RedeemResult, UserDeletionPreview, WalletSummary } from './types';
+import type { AdminContent, AdminSeason, AdminUserRow, AuditEntry, BoxOfficeReading, BoxOfficeWindow, ContentKindPath, ContentNotificationStats, EconomySettings, Features, Holding, HomeResponse, LedgerEntry, Me, Paginated, PublicMovie, PublicSeries, PublicationStatus, PurchaseResult, RedeemResult, ResaleResult, UserDeletionPreview, WalletSummary } from './types';
 import { useAuthStore } from '../store/auth';
 import { appNowMs } from '../components/clock';
 
@@ -104,6 +104,17 @@ export function useRedeem() {
     mutationFn: (holdingId: string) => api<RedeemResult>(`/wallet/holdings/${holdingId}/redeem`, { method: 'POST' }),
     onSuccess: () => {
       for (const k of ['wallet', 'holdings', 'transactions']) void qc.invalidateQueries({ queryKey: [k] });
+    },
+  });
+}
+
+/** Rivendita di un film o di una serie finché sono acquistabili: torna quanto speso meno la tassa. */
+export function useSell() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (holdingId: string) => api<ResaleResult>(`/wallet/holdings/${holdingId}/sell`, { method: 'POST' }),
+    onSuccess: () => {
+      for (const k of ['wallet', 'holdings', 'transactions', 'movies', 'movie', 'tv-series', 'series', 'home']) void qc.invalidateQueries({ queryKey: [k] });
     },
   });
 }

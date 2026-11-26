@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { BadgeCheck, Clapperboard, Clock, HandCoins, Undo2 } from 'lucide-react';
+import { BadgeCheck, Clapperboard, Clock, HandCoins, Repeat, Undo2 } from 'lucide-react';
 import type { Holding } from '../../api/types';
 import { Muted } from '../../components/ui';
 import { formatBc, formatDate } from '../../components/format';
@@ -8,10 +8,11 @@ import { t } from '../../i18n';
 import { appNow } from '../../components/clock';
 
 /** Fase di un film posseduto, dal punto di vista dell'utente. */
-export type HoldingPhase = 'ACQUISTATO' | 'IN_SALA' | 'USCITO_DALLE_SALE' | 'RISCATTATO' | 'RIMBORSATO';
+export type HoldingPhase = 'ACQUISTATO' | 'IN_SALA' | 'USCITO_DALLE_SALE' | 'RISCATTATO' | 'RIMBORSATO' | 'RIVENDUTO';
 
 export function holdingPhase(h: Holding, now: Date = appNow()): HoldingPhase {
   if (h.status === 'REFUNDED') return 'RIMBORSATO';
+  if (h.status === 'SOLD') return 'RIVENDUTO';
   if (h.status === 'REDEEMED') return 'RISCATTATO';
   if (h.autoRedeemAt && new Date(h.autoRedeemAt).getTime() <= now.getTime()) return 'USCITO_DALLE_SALE';
   if (h.releaseDate && h.releaseDate <= italyToday(now)) return 'IN_SALA';
@@ -25,8 +26,9 @@ const TONE: Record<HoldingPhase, Tone> = {
   USCITO_DALLE_SALE: 'warning',
   RISCATTATO: 'redeemed',
   RIMBORSATO: 'neutral',
+  RIVENDUTO: 'neutral',
 };
-const ICON = { ACQUISTATO: BadgeCheck, IN_SALA: Clapperboard, USCITO_DALLE_SALE: Clock, RISCATTATO: HandCoins, RIMBORSATO: Undo2 };
+const ICON = { ACQUISTATO: BadgeCheck, IN_SALA: Clapperboard, USCITO_DALLE_SALE: Clock, RISCATTATO: HandCoins, RIMBORSATO: Undo2, RIVENDUTO: Repeat };
 
 const Pill = styled.span<{ $tone: Tone }>`
   display: inline-flex;
@@ -62,6 +64,7 @@ const label = (phase: HoldingPhase) =>
     USCITO_DALLE_SALE: t('wallet.holdingStatus.faseUscito'),
     RISCATTATO: t('wallet.holdingStatus.faseRiscattato'),
     RIMBORSATO: t('wallet.holdingStatus.faseRimborsato'),
+    RIVENDUTO: t('wallet.holdingStatus.faseRivenduto'),
   })[phase];
 
 /** Spiegazione breve della fase, con le date e gli importi che la riguardano. */
@@ -79,6 +82,8 @@ function detail(h: Holding, phase: HoldingPhase): string {
         : t('wallet.holdingStatus.riscattatoUtente', { date: formatDate(h.redeemedAt) });
     case 'RIMBORSATO':
       return t('wallet.holdingStatus.rimborsatoDettaglio', { date: formatDate(h.refundedAt), amount: formatBc(h.refundedAmount ?? h.purchasePrice) });
+    case 'RIVENDUTO':
+      return t('wallet.holdingStatus.rivendutoDettaglio', { date: formatDate(h.soldAt), amount: formatBc(h.resaleAmount ?? 0), fee: formatBc(h.resaleFee ?? 0) });
   }
 }
 

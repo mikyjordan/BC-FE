@@ -66,7 +66,7 @@ export function MovieSidePanel({ movie }: { movie: PublicMovie }) {
   const purchase = usePurchase('movies', movie.id);
   const [confirming, setConfirming] = useState(false);
   const [idemKey, setIdemKey] = useState(newIdempotencyKey);
-  const owned = holdings.data?.items.find((h) => h.contentType === 'MOVIE' && h.contentId === movie.id);
+  const owned = holdings.data?.items.find((h) => h.contentType === 'MOVIE' && h.contentId === movie.id && h.status !== 'SOLD');
   const price = movie.purchase.priceBc ?? 0;
   const balance = wallet.data?.balance ?? 0;
 

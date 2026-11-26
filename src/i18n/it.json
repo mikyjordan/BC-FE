@@ -78,7 +78,9 @@
       "nascosto": "Nascosto",
       "archiviato": "Archiviato",
       "importoBc": "{sign}{amount} B",
-      "percentuale": "{sign}{value}%"
+      "percentuale": "{sign}{value}%",
+      "rivendita": "Rivendita",
+      "tassaRivendita": "Tassa di rivendita"
     },
     "appShell": {
       "dashboard": "Dashboard",
@@ -345,15 +347,18 @@
       "laSezioneKeyDiventeraVisibile": "La sezione {key} diventerà visibile a tutti gli utenti (solo i titoli pubblicati).",
       "laSezioneKeyVerraNascosta": "La sezione {key} verrà nascosta a tutti gli utenti: menu, tab, catalogo, schede e acquisti non saranno più disponibili.",
       "disattiva": "Disattiva",
-      "economiaTitolo": "Bonus Bustercoin",
-      "economiaSpiegazione": "Importi accreditati automaticamente agli utenti. Le modifiche valgono da subito per i nuovi accrediti (non cambiano quelli già fatti) e vengono registrate nell’audit log. Anche le pagine informative mostrano questi valori.",
+      "economiaTitolo": "Economia: bonus e tassa di rivendita",
+      "economiaSpiegazione": "Bonus accreditati automaticamente agli utenti e tassa trattenuta quando rivendono un titolo. Le modifiche valgono da subito per le nuove operazioni (non cambiano quelle già fatte) e vengono registrate nell’audit log. Anche le pagine informative mostrano questi valori.",
       "bonusBenvenuto": "Bonus di benvenuto (Bustercoin)",
       "bonusBenvenutoNota": "Una sola volta, quando l’utente conferma l’email.",
       "bonusSettimanale": "Bonus settimanale (Bustercoin)",
       "bonusSettimanaleNota": "A ogni utente, una volta a settimana dal lunedì (ora italiana). 0 = disattivato.",
       "importoNonValido": "Inserisci un numero intero maggiore o uguale a zero.",
-      "bonusSalvati": "Bonus aggiornati.",
-      "salvaBonus": "Salva bonus"
+      "bonusSalvati": "Impostazioni dell’economia aggiornate.",
+      "salvaBonus": "Salva",
+      "tassaRivendita": "Tassa di rivendita (%)",
+      "tassaRivenditaNota": "Trattenuta su quanto speso quando un utente rivende un film o una serie prima dell’uscita (0 = nessuna tassa).",
+      "percentualeNonValida": "Inserisci un numero intero tra 0 e 100"
     },
     "usersPage": {
       "permessiDiUsername": "Permessi di {username}",
@@ -895,7 +900,9 @@
       "rosso": "rosso",
       "terminiECondizioni": "termini e condizioni",
       "allaRegistrazioneRicevi": "Quando confermi la tua email ricevi {bonus} Bustercoin di benvenuto. Sono una valuta virtuale di gioco: non sono denaro, non sono convertibili e non danno diritti reali sui film.",
-      "bonusSettimanale": "Ogni settimana, il lunedì, ricevi altri {weekly} Bustercoin. Il primo bonus settimanale arriva il lunedì successivo all’iscrizione."
+      "bonusSettimanale": "Ogni settimana, il lunedì, ricevi altri {weekly} Bustercoin. Il primo bonus settimanale arriva il lunedì successivo all’iscrizione.",
+      "rivendiTitolo": "Hai cambiato idea? Rivendi",
+      "rivendiTesto": "Finché un film è acquistabile (fino alle 23:59 del giorno prima dell’uscita nelle sale) puoi rivenderlo con il pulsante «Rivendi»: ti torna quanto hai speso meno una tassa di rivendita del {fee}. Lo stesso vale per le quote delle serie TV finché gli acquisti sono aperti. Dopo la rivendita puoi anche ricomprarlo, al prezzo pieno."
     }
   },
   "legal": {
@@ -1056,7 +1063,9 @@
       "unitsQuoteInvestitiTotalinvestedDal": "{units} quote · investiti {totalInvested} · dal {firstPurchasedAt}",
       "catalogo": "catalogo",
       "stagioneBreve": " — S{number}",
-      "rimborsati": "Rimborsati"
+      "rimborsati": "Rimborsati",
+      "rivenduti": "Rivenduti",
+      "rivendutoSerie": "Rivenduto il {date} per {amount}"
     },
     "holdingStatus": {
       "stato": "Stato",
@@ -1072,7 +1081,20 @@
       "uscitoDettaglio": "Uscito dalle sale il {date}: riceverai automaticamente l’incasso in vigore.",
       "riscattatoUtente": "Riscattato il {date}.",
       "riscattatoAuto": "Riscattato automaticamente il {date}, all’uscita dalle sale.",
-      "rimborsatoDettaglio": "Film cancellato: il {date} ti sono stati restituiti {amount}."
+      "rimborsatoDettaglio": "Film cancellato: il {date} ti sono stati restituiti {amount}.",
+      "faseRivenduto": "Rivenduto",
+      "rivendutoDettaglio": "Rivenduto il {date}: ti sono tornati {amount} (tassa {fee})."
+    },
+    "resale": {
+      "rivendiPer": "Rivendi per {net}",
+      "titolo": "Rivendere “{title}”?",
+      "speso": "Hai speso",
+      "tassa": "Tassa di rivendita ({percent}%)",
+      "ricevi": "Ricevi nel wallet",
+      "nota": "Potrai ricomprarlo finché è acquistabile, pagando di nuovo il prezzo pieno.",
+      "fatto": "Rivenduto: ti sono tornati {amount}. Nuovo saldo: {balance}.",
+      "finoAl": "Puoi rivenderlo fino al {date} (tassa {percent}%).",
+      "rivendutoPer": "Rivenduto per"
     }
   },
   "landing": {

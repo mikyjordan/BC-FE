@@ -10,5 +10,6 @@ export function useBonusAmounts() {
     bonus: e ? formatNumber(e.initialBonus) : '…',
     weekly: e ? formatNumber(e.weeklyBonus) : '…',
     hasWeekly: !!e && e.weeklyBonus > 0,
+    resaleFee: e ? `${e.resaleFeePercent}%` : '…',
   };
 }

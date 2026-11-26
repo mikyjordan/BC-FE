@@ -4,6 +4,8 @@ import styled, { useTheme } from 'styled-components';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Wallet as WalletIcon } from 'lucide-react';
 import { MovieHoldingCard } from './MovieHoldingCard';
+import { ResaleButton } from './ResaleButton';
+import { HoldingStatusBadge } from './HoldingStatusBadge';
 import { useFeatures, useHoldings, useTransactions, useWallet } from '../../api/hooks';
 import type { Features, Holding } from '../../api/types';
 import { Badge, Bc, Card, EmptyState, Gain, Grid, Muted, PageHeader, Pagination, Spinner, Stack, Tab, Tabs, Table, TableScroll } from '../../components/ui';
@@ -39,7 +41,7 @@ const SeriesRow = styled.div`
 
 // Colori della distribuzione dal tema (blu del marchio e una sua tinta chiara).
 
-type Filter = 'all' | 'MOVIE' | 'TV_SERIES' | 'REDEEMED' | 'REFUNDED';
+type Filter = 'all' | 'MOVIE' | 'TV_SERIES' | 'REDEEMED' | 'REFUNDED' | 'SOLD';
 
 function SeriesHoldingRow({ h }: { h: Holding }) {
   const seriesEnabled = !!useFeatures().data?.tvSeries;
@@ -58,10 +60,16 @@ function SeriesHoldingRow({ h }: { h: Holding }) {
         <Muted $size="0.8rem">
           {tx('wallet.walletPage.unitsQuoteInvestitiTotalinvestedDal', { units: h.units, totalInvested: formatBc(h.totalInvested), firstPurchasedAt: formatDate(h.firstPurchasedAt) })}
         </Muted>
-        {!h.available && <Badge $tone="amber" style={{ marginTop: 4 }}>{t('wallet.walletPage.nonPiuInCatalogo')}</Badge>}
+        {h.status === 'SOLD' && (
+          <Muted $size="0.8rem">{t('wallet.walletPage.rivendutoSerie', { date: formatDate(h.soldAt), amount: formatBc(h.resaleAmount ?? 0) })}</Muted>
+        )}
+        {!h.available && h.status === 'OPEN' && <Badge $tone="amber" style={{ marginTop: 4 }}>{t('wallet.walletPage.nonPiuInCatalogo')}</Badge>}
+        <div style={{ marginTop: 8, maxWidth: 280 }}>
+          <ResaleButton h={h} title={h.title} />
+        </div>
       </div>
       <div style={{ textAlign: 'right' }}>
-        <Bc value={h.currentValue} size={14} />
+        {h.status === 'SOLD' ? <HoldingStatusBadge h={h} showDetail={false} /> : <Bc value={h.currentValue} size={14} />}
       </div>
     </SeriesRow>
   );
@@ -82,14 +90,15 @@ export function WalletPage() {
   const movies = all.filter(
     (h) =>
       h.contentType === 'MOVIE' &&
-      (filter === 'all' || (filter === 'REDEEMED' ? h.status === 'REDEEMED' : filter === 'REFUNDED' ? h.status === 'REFUNDED' : h.status === 'OPEN')),
+      (filter === 'all' || (filter === 'REDEEMED' || filter === 'REFUNDED' || filter === 'SOLD' ? h.status === filter : h.status === 'OPEN')),
   );
-  const series = all.filter((h) => h.contentType === 'TV_SERIES');
-  const showMovies = filter === 'all' || filter === 'MOVIE' || filter === 'REDEEMED' || filter === 'REFUNDED';
+  const series = all.filter((h) => h.contentType === 'TV_SERIES' && (filter === 'SOLD' ? h.status === 'SOLD' : filter === 'TV_SERIES' ? h.status === 'OPEN' : true));
+  const showMovies = filter === 'all' || filter === 'MOVIE' || filter === 'REDEEMED' || filter === 'REFUNDED' || filter === 'SOLD';
+  const hasSold = all.some((h) => h.status === 'SOLD');
   const hasRefunded = all.some((h) => h.status === 'REFUNDED');
   // Le serie TV compaiono nel portafoglio solo se la funzionalità è attiva.
   const seriesEnabled = !!features?.tvSeries;
-  const showSeries = seriesEnabled && (filter === 'all' || filter === 'TV_SERIES');
+  const showSeries = seriesEnabled && (filter === 'all' || filter === 'TV_SERIES' || filter === 'SOLD');
   const pieData = w
     ? [
         { name: t('common.film'), value: w.distribution.movies.value },
@@ -158,6 +167,7 @@ export function WalletPage() {
               {features?.movies && <Tab $active={filter === 'MOVIE'} onClick={() => setFilter('MOVIE')}>{t('common.film')}</Tab>}
               {features?.tvSeries && <Tab $active={filter === 'TV_SERIES'} onClick={() => setFilter('TV_SERIES')}>{t('common.serieTv')}</Tab>}
               <Tab $active={filter === 'REDEEMED'} onClick={() => setFilter('REDEEMED')}>{t('wallet.walletPage.riscattati')}</Tab>
+              {hasSold && <Tab $active={filter === 'SOLD'} onClick={() => setFilter('SOLD')}>{t('wallet.walletPage.rivenduti')}</Tab>}
               {hasRefunded && <Tab $active={filter === 'REFUNDED'} onClick={() => setFilter('REFUNDED')}>{t('wallet.walletPage.rimborsati')}</Tab>}
             </Tabs>
           </Stack>

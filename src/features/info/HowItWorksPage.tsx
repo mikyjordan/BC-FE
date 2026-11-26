@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import styled from 'styled-components';
-import { CalendarClock, Clapperboard, HandCoins, Ticket, TrendingUp } from 'lucide-react';
+import { CalendarClock, Clapperboard, HandCoins, Ticket, TrendingUp, Repeat } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CoinIcon } from '../../components/brand/CoinIcon';
 import { Alert, Card } from '../../components/ui';
@@ -79,6 +79,10 @@ export function HowItWorksPage() {
 
       <S icon={<HandCoins size={28} />} title={t('info.howItWorksPage.riscattaQuandoVuoi')}>
         <p>{tx('info.howItWorksPage.conIlPulsanteStrongRicevi', { strong: <strong>{t('info.howItWorksPage.riscatta')}</strong> })}</p>
+      </S>
+
+      <S icon={<Repeat size={28} />} title={t('info.howItWorksPage.rivendiTitolo')}>
+        <p>{t('info.howItWorksPage.rivendiTesto', { fee: b.resaleFee })}</p>
       </S>
 
       <S icon={<CalendarClock size={28} />} title={t('info.howItWorksPage.riscattoAutomaticoAllUscitaDalle')}>

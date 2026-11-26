@@ -51,7 +51,7 @@ export function ProfilePage() {
   };
 
   const movies = holdings.data?.items.filter((h) => h.contentType === 'MOVIE' && h.status === 'OPEN').length ?? 0;
-  const series = holdings.data?.items.filter((h) => h.contentType === 'TV_SERIES').length ?? 0;
+  const series = holdings.data?.items.filter((h) => h.contentType === 'TV_SERIES' && h.status === 'OPEN').length ?? 0;
 
   return (
     <>

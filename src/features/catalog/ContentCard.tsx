@@ -53,7 +53,7 @@ export function contentPath(c: Pick<PublicContent, 'id' | 'kind'>) {
 
 export function ContentCard({ item }: { item: PublicContent }) {
   const holdings = useHoldings();
-  const owned = item.kind === 'MOVIE' ? holdings.data?.items.find((h) => h.contentType === 'MOVIE' && h.contentId === item.id) : undefined;
+  const owned = item.kind === 'MOVIE' ? holdings.data?.items.find((h) => h.contentType === 'MOVIE' && h.contentId === item.id && h.status !== 'SOLD') : undefined;
   const meta = item.kind === 'MOVIE' ? item.genres.slice(0, 2).join(' · ') : item.platforms.slice(0, 2).join(' · ');
   // Sotto il film acquistabile: fino a quando. Il link "Come funziona" sta fuori dal link della card.
   const deadline = item.kind === 'MOVIE' && !owned && item.purchase.purchasable ? item.purchase.closesAt : null;

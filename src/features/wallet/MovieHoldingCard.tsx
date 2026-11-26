@@ -10,6 +10,7 @@ import { Alert, Badge, Bc, Button, Gain, Muted, Stack } from '../../components/u
 import { formatBc, formatDate, formatDateTime } from '../../components/format';
 import { AutoRedeemNotice } from '../catalog/AutoRedeemNotice';
 import { HoldingStatusBadge } from './HoldingStatusBadge';
+import { ResaleButton } from './ResaleButton';
 import { t, tx } from '../../i18n';
 
 type Tone = 'up' | 'down' | 'neutral';
@@ -51,6 +52,7 @@ export function MovieHoldingCard({ h, compact }: { h: Holding; compact?: boolean
   const [done, setDone] = useState<string | null>(null);
   const redeemed = h.status === 'REDEEMED';
   const refunded = h.status === 'REFUNDED';
+  const sold = h.status === 'SOLD';
   const closed = h.status !== 'OPEN';
   const tone: Tone = h.trend === 'UP' ? 'up' : h.trend === 'DOWN' ? 'down' : 'neutral';
   const pct = h.profit !== null && h.purchasePrice > 0 ? (h.profit / h.purchasePrice) * 100 : undefined;
@@ -82,6 +84,11 @@ export function MovieHoldingCard({ h, compact }: { h: Holding; compact?: boolean
             <Muted>{t('wallet.movieHoldingCard.rimborsato')}</Muted>
             <Bc value={h.refundedAmount ?? h.purchasePrice} size={13} />
           </Row>
+        ) : sold ? (
+          <Row>
+            <Muted>{t('wallet.resale.rivendutoPer')}</Muted>
+            <Bc value={h.resaleAmount ?? 0} size={13} />
+          </Row>
         ) : redeemed ? (
           <Row>
             <Muted>{t('wallet.movieHoldingCard.riscattatoPer')}</Muted>
@@ -94,7 +101,7 @@ export function MovieHoldingCard({ h, compact }: { h: Holding; compact?: boolean
           </Row>
         )}
         {!refunded && <Row>
-          <Muted>{redeemed ? t('wallet.movieHoldingCard.risultato') : h.trend === 'DOWN' ? t('wallet.movieHoldingCard.perdita') : t('wallet.movieHoldingCard.guadagno')}</Muted>
+          <Muted>{redeemed || sold ? t('wallet.movieHoldingCard.risultato') : h.trend === 'DOWN' ? t('wallet.movieHoldingCard.perdita') : t('wallet.movieHoldingCard.guadagno')}</Muted>
           <Gain value={h.profit} size={14} pct={pct} />
         </Row>}
         {!closed && h.currentGrossAt && <Muted $size="0.72rem">{tx('wallet.movieHoldingCard.incassoAggiornatoAlCurrentgrossat', { currentGrossAt: formatDateTime(h.currentGrossAt) })}</Muted>}
@@ -108,6 +115,7 @@ export function MovieHoldingCard({ h, compact }: { h: Holding; compact?: boolean
           <HandCoins size={16} />{' '}{t('wallet.movieHoldingCard.riscatta')}</Button>
       )}
       {!closed && !h.redeemable && <Muted $size="0.75rem" style={{ textAlign: 'center' }}>{t('wallet.movieHoldingCard.disponibileQuandoVerraInseritoL')}</Muted>}
+      {!closed && <ResaleButton h={h} title={h.title} />}
       {!closed && <AutoRedeemNotice date={h.autoRedeemAt} />}
 
       {confirm && h.currentGross !== null && (

@@ -30,8 +30,8 @@ test('i bonus vengono dalla configurazione: Impostazioni del Superadmin e pagine
   const card = page.getByTestId('economy-settings');
   await expect(card.getByLabel('Bonus di benvenuto (Bustercoin)')).toHaveValue('1000000');
   await expect(card.getByLabel('Bonus settimanale (Bustercoin)')).toHaveValue('100000');
-  await expect(card.getByRole('button', { name: 'Salva bonus' })).toBeDisabled();
+  await expect(card.getByRole('button', { name: 'Salva', exact: true })).toBeDisabled();
   await card.getByLabel('Bonus settimanale (Bustercoin)').fill('-5');
   await expect(card.getByText('Inserisci un numero intero maggiore o uguale a zero.')).toBeVisible();
-  await expect(card.getByRole('button', { name: 'Salva bonus' })).toBeDisabled();
+  await expect(card.getByRole('button', { name: 'Salva', exact: true })).toBeDisabled();
 });
