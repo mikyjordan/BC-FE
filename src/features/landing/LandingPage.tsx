@@ -274,6 +274,19 @@ export function LandingPage() {
           </HeroInner>
         </Hero>
 
+        {showcase.length > 0 && (
+          <Section aria-labelledby="landing-showcase">
+            <h2 id="landing-showcase">
+              <Clapperboard size={24} aria-hidden style={{ verticalAlign: '-3px', marginRight: 8 }} />
+              {t('landing.vetrina')}
+            </h2>
+            <p>{t('landing.vetrinaSotto')}</p>
+            <Showcase data-testid="landing-showcase">
+              {showcase.map((item) => <ShowcaseItem key={`${item.kind}-${item.id}`} item={item} />)}
+            </Showcase>
+          </Section>
+        )}
+
         <Section aria-labelledby="landing-features">
           <h2 id="landing-features">{t('landing.cosaPuoiFare')}</h2>
           <p>{t('landing.cosaPuoiFareSotto')}</p>
@@ -321,19 +334,6 @@ export function LandingPage() {
             <li>{t('landing.s4')}</li>
           </Steps>
         </Section>
-
-        {showcase.length > 0 && (
-          <Section aria-labelledby="landing-showcase">
-            <h2 id="landing-showcase">
-              <Clapperboard size={24} aria-hidden style={{ verticalAlign: '-3px', marginRight: 8 }} />
-              {t('landing.vetrina')}
-            </h2>
-            <p>{t('landing.vetrinaSotto')}</p>
-            <Showcase data-testid="landing-showcase">
-              {showcase.map((item) => <ShowcaseItem key={`${item.kind}-${item.id}`} item={item} />)}
-            </Showcase>
-          </Section>
-        )}
 
         <FinalCta>
           <div>
