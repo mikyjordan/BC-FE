@@ -8,7 +8,7 @@ import { t } from '../../i18n';
  */
 export function Logo({ height = 34, compact = false, tone = 'light' }: { height?: number; compact?: boolean; tone?: 'light' | 'brand' }) {
   const { colors } = useTheme();
-  const fill = tone === 'light' ? colors.onBrand : colors.brand;
+  const fill = tone === 'light' ? colors.onBrand : colors.primary;
 
   if (compact) {
     return (

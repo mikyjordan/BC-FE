@@ -41,7 +41,7 @@ const Pill = styled.span<{ $tone: Tone }>`
   white-space: nowrap;
   color: ${({ theme }) => theme.colors.onStatus};
   background: ${({ $tone, theme }) =>
-    $tone === 'brand' ? theme.colors.brand : $tone === 'redeemed' ? theme.colors.redeemed : $tone === 'warning' ? theme.colors.warning : theme.colors.textMuted};
+    $tone === 'brand' ? theme.colors.primary : $tone === 'redeemed' ? theme.colors.redeemed : $tone === 'warning' ? theme.colors.warning : theme.colors.textMuted};
 `;
 
 const Wrap = styled.div`

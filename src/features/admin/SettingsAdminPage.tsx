@@ -17,7 +17,7 @@ const Row = styled(Card)`
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  svg { color: ${({ theme }) => theme.colors.brand}; }
+  svg { color: ${({ theme }) => theme.colors.primary}; }
 `;
 
 const SECTIONS: Array<{ key: keyof Features; label: string; icon: typeof Tv; description: string }> = [

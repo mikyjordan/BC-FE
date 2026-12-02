@@ -28,7 +28,7 @@ const Step = styled(Card)`
   gap: 14px;
   margin-top: 14px;
   h2 { font-size: 1.05rem; margin-bottom: 6px; }
-  svg { color: ${({ theme }) => theme.colors.brand}; }
+  svg { color: ${({ theme }) => theme.colors.primary}; }
 `;
 
 function S({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {

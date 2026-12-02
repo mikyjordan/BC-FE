@@ -40,7 +40,7 @@ const Eyebrow = styled.span`
   padding: 5px 14px;
   border-radius: ${({ theme }) => theme.radii.pill};
   background: ${({ theme }) => theme.colors.tabIndicator};
-  color: ${({ theme }) => theme.colors.text};
+  color: ${({ theme }) => theme.colors.brandDarker};
   font-weight: 800;
   font-size: 0.78rem;
   letter-spacing: 0.06em;
