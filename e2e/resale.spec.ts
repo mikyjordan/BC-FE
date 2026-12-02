@@ -35,11 +35,14 @@ test('l’utente rivende un film prima dell’uscita: riceve il prezzo meno la t
   await page.getByRole('button', { name: /Rivendi per 180\.000 B/ }).last().click();
   await expect(page.getByTestId('resale-done')).toContainText('ti sono tornati 180.000 B');
 
-  // Il film torna acquistabile; nel portafoglio è "Rivenduto"; nei movimenti rivendita e tassa
-  await page.reload();
+  // Il film torna acquistabile (senza ricaricare la pagina); nel portafoglio è "Rivenduto"; nei movimenti rivendita e tassa
   await expect(page.getByRole('button', { name: 'Acquista' })).toBeVisible();
+  // riacquisto al prezzo pieno
+  await page.getByRole('button', { name: 'Acquista' }).click();
+  await page.getByRole('button', { name: /Conferma 200\.000 B/ }).click();
+  await expect(page.getByTestId('holding-status').first()).toHaveAttribute('data-phase', 'ACQUISTATO');
   await page.goto('/app/portafoglio');
-  await expect(page.getByText('980.000 B').first()).toBeVisible();
+  await expect(page.getByText('780.000 B').first()).toBeVisible();
   await page.getByRole('button', { name: 'Rivenduti' }).click();
   await expect(page.getByRole('article', { name: `Film ${title}` }).getByTestId('holding-status')).toHaveAttribute('data-phase', 'RIVENDUTO');
   await page.goto('/app/movimenti');

@@ -186,6 +186,45 @@ export interface LedgerEntry {
   createdAt: string;
 }
 
+/** Area admin: una partecipazione (chi ha acquistato cosa) con lo stato e gli importi. */
+export interface AdminHolding {
+  holdingId: string;
+  userId: string;
+  username: string | null;
+  email: string | null;
+  contentType: 'MOVIE' | 'TV_SERIES';
+  contentId: string;
+  title: string | null;
+  posterUrl: string | null;
+  seasonNumber: number | null;
+  status: 'OPEN' | 'REDEEMED' | 'REFUNDED' | 'SOLD';
+  units: number;
+  totalInvested: number;
+  totalRewards: number;
+  firstPurchasedAt: string;
+  lastPurchaseAt: string | null;
+  redeemedAt: string | null;
+  redeemedAmount: number | null;
+  redeemedBy: 'USER' | 'AUTO' | null;
+  refundedAt: string | null;
+  refundedAmount: number | null;
+  soldAt: string | null;
+  resaleAmount: number | null;
+  resaleFee: number | null;
+  currentGross: number | null;
+  profit: number | null;
+}
+
+export interface AdminHoldingsPage extends Paginated<AdminHolding> {
+  summary: {
+    counts: Record<AdminHolding['status'], number>;
+    holders: number;
+    invested: number;
+    redeemed: number;
+    resaleFees: number;
+  };
+}
+
 export interface ResaleQuote {
   allowed: boolean;
   feePercent: number;

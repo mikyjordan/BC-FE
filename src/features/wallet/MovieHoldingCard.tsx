@@ -45,7 +45,7 @@ const Row = styled.div`
  * cancellato): solo il prezzo restituito.
  * Il pulsante "Riscatta" accredita l'incasso attuale e chiude la partecipazione.
  */
-export function MovieHoldingCard({ h, compact }: { h: Holding; compact?: boolean }) {
+export function MovieHoldingCard({ h, compact, onSold }: { h: Holding; compact?: boolean; onSold?: (message: string) => void }) {
   const redeem = useRedeem();
   const moviesEnabled = !!useFeatures().data?.movies;
   const [confirm, setConfirm] = useState(false);
@@ -115,7 +115,7 @@ export function MovieHoldingCard({ h, compact }: { h: Holding; compact?: boolean
           <HandCoins size={16} />{' '}{t('wallet.movieHoldingCard.riscatta')}</Button>
       )}
       {!closed && !h.redeemable && <Muted $size="0.75rem" style={{ textAlign: 'center' }}>{t('wallet.movieHoldingCard.disponibileQuandoVerraInseritoL')}</Muted>}
-      {!closed && <ResaleButton h={h} title={h.title} />}
+      {!closed && <ResaleButton h={h} title={h.title} onSold={onSold} />}
       {!closed && <AutoRedeemNotice date={h.autoRedeemAt} />}
 
       {confirm && h.currentGross !== null && (

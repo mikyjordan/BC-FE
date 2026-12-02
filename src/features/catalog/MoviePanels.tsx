@@ -59,6 +59,17 @@ export function BoxOfficeCard({ movie }: { movie: PublicMovie }) {
  * incasso, guadagno/perdita e "Riscatta"; altrimenti l'acquisto unico a prezzo fisso.
  */
 export function MovieSidePanel({ movie }: { movie: PublicMovie }) {
+  // Messaggio della rivendita: resta visibile anche quando il pannello torna su "Acquista".
+  const [sold, setSold] = useState<string | null>(null);
+  return (
+    <Stack $gap={10}>
+      {sold && <Alert $tone="success" data-testid="resale-done">{sold}</Alert>}
+      <MovieSidePanelInner movie={movie} onSold={setSold} />
+    </Stack>
+  );
+}
+
+function MovieSidePanelInner({ movie, onSold }: { movie: PublicMovie; onSold: (message: string) => void }) {
   const status = useAuthStore((s) => s.status);
   const isSuperadmin = useAuthStore((s) => s.user?.role === 'SUPERADMIN');
   const holdings = useHoldings();
@@ -74,7 +85,7 @@ export function MovieSidePanel({ movie }: { movie: PublicMovie }) {
     return (
       <Stack $gap={10}>
         <h3>{owned.status === 'REDEEMED' ? t('catalog.moviePanels.filmRiscattato') : t('catalog.moviePanels.ilTuoInvestimento')}</h3>
-        <MovieHoldingCard h={owned} compact />
+        <MovieHoldingCard h={owned} compact onSold={onSold} />
         {owned.status === 'REDEEMED' && <Muted $size="0.8rem">{t('catalog.moviePanels.unFilmRiscattatoNonPuo')}</Muted>}
       </Stack>
     );
@@ -143,7 +154,8 @@ export function MovieSidePanel({ movie }: { movie: PublicMovie }) {
                 purchase.mutate(
                   { quantity: 1, idempotencyKey: idemKey },
                   {
-                    onSuccess: () => setConfirming(false),
+                    // chiave nuova: un eventuale riacquisto dopo una rivendita è un acquisto diverso
+                    onSuccess: () => { setConfirming(false); setIdemKey(newIdempotencyKey()); },
                     onError: () => { setConfirming(false); setIdemKey(newIdempotencyKey()); },
                   },
                 )

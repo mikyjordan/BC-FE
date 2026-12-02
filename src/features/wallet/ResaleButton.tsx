@@ -11,7 +11,7 @@ import { t } from '../../i18n';
  * "Rivendi": finché il titolo è acquistabile (film: fino alle 23:59 del giorno prima dell'uscita)
  * torna quanto speso meno la tassa di rivendita. Il calcolo arriva dal server (h.resale).
  */
-export function ResaleButton({ h, title }: { h: Holding; title: string }) {
+export function ResaleButton({ h, title, onSold }: { h: Holding; title: string; onSold?: (message: string) => void }) {
   const sell = useSell();
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -44,7 +44,11 @@ export function ResaleButton({ h, title }: { h: Holding; title: string }) {
             sell.mutate(h.id, {
               onSuccess: (r) => {
                 setConfirm(false);
-                setDone(t('wallet.resale.fatto', { amount: formatBc(r.amount), balance: formatBc(r.balanceAfter) }));
+                const message = t('wallet.resale.fatto', { amount: formatBc(r.amount), balance: formatBc(r.balanceAfter) });
+                // Il pannello che contiene il pulsante sparisce (la partecipazione è rivenduta):
+                // se c'è, il messaggio lo mostra chi sta sopra.
+                if (onSold) onSold(message);
+                else setDone(message);
               },
             })
           }

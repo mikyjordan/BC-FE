@@ -23,6 +23,7 @@ import { NotificationSection } from './NotificationSection';
 import { DateTimeInput } from './DateTimeInput';
 import { MovieRulesSection } from './MovieRulesSection';
 import { ContentDeletionSection } from './ContentDeletionSection';
+import { HoldersTable } from './HoldersTable';
 import { t, tx } from '../../i18n';
 import { appNow, appNowMs } from '../../components/clock';
 
@@ -372,6 +373,8 @@ export function ContentEditorPage() {
   const q = useAdminContent(kind, isNew ? undefined : id);
   const [preview, setPreview] = useState(false);
   const isSuperadmin = useAuthStore((s) => s.user?.role === 'SUPERADMIN');
+  // Chi ha acquistato il titolo: serve il permesso "Consultare saldi e transazioni".
+  const canSeeHolders = hasPermission(useAuthStore((s) => s.user), 'wallet.view');
   const [active, setActive] = useState('dati');
   const sections = [
     { id: 'dati', label: t('admin.editorTabs.datiEditoriali') },
@@ -389,6 +392,7 @@ export function ContentEditorPage() {
           { id: 'pubblicazione', label: t('admin.editorTabs.pubblicazione') },
           { id: 'stagioni', label: t('admin.editorTabs.stagioni') },
         ]),
+    ...(canSeeHolders ? [{ id: 'acquirenti', label: t('admin.editorTabs.acquirenti') }] : []),
     ...(isSuperadmin ? [{ id: 'elimina', label: t('admin.editorTabs.elimina') }] : []),
   ];
   const goTo = (id: string) => {
@@ -440,6 +444,14 @@ export function ContentEditorPage() {
             <section id="sez-pubblicazione"><PublicationSection kind={kind} item={item} /></section>
             <section id="sez-stagioni"><SeasonsSection seriesId={item.id} /></section>
           </>
+        )}
+        {item && canSeeHolders && (
+          <section id="sez-acquirenti">
+            <Card data-testid="content-holders">
+              <h3 style={{ marginBottom: 10 }}>{t('admin.holders.titoloContenuto')}</h3>
+              <HoldersTable source={{ kind, contentId: item.id }} />
+            </Card>
+          </section>
         )}
         {item && isSuperadmin && <section id="sez-elimina"><ContentDeletionSection kind={kind} item={item} /></section>}
       </Sections>

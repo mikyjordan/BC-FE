@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Coins, KeyRound, Search, ShieldBan, ShieldCheck, Trash2 } from 'lucide-react';
+import styled from 'styled-components';
+import { Coins, Film, KeyRound, Search, ShieldBan, ShieldCheck, Trash2 } from 'lucide-react';
 import { api, newIdempotencyKey } from '../../api/client';
 import { useAdminMutation, useAdminPermissions, useAdminUsers, useUserDeletionPreview } from '../../api/hooks';
 import type { AdminUserRow } from '../../api/types';
@@ -8,6 +9,16 @@ import { Alert, Badge, Bc, Button, Card, Checkbox, Field, Input, Muted, PageHead
 import { formatDate, formatBc, formatNumber } from '../../components/format';
 import { hasPermission, useAuthStore } from '../../store/auth';
 import { t, tx } from '../../i18n';
+import { HoldersTable } from './HoldersTable';
+
+/** Nome utente cliccabile: apre i film e le serie che ha acquistato. */
+const LinkButton = styled.button`
+  all: unset;
+  cursor: pointer;
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.primaryText};
+  &:hover, &:focus-visible { text-decoration: underline; }
+`;
 
 function PermissionsModal({ user, onClose }: { user: AdminUserRow; onClose: () => void }) {
   const perms = useAdminPermissions();
@@ -113,6 +124,14 @@ function DeleteUserModal({ user, onClose, onDeleted }: { user: AdminUserRow; onC
   );
 }
 
+function HoldingsModal({ user, onClose }: { user: AdminUserRow; onClose: () => void }) {
+  return (
+    <Modal title={t('admin.holders.titoloUtente', { username: user.username })} onClose={onClose} wide>
+      <HoldersTable source={{ userId: user.id }} />
+    </Modal>
+  );
+}
+
 export function UsersPage() {
   const me = useAuthStore((s) => s.user);
   const isSuper = me?.role === 'SUPERADMIN';
@@ -126,6 +145,9 @@ export function UsersPage() {
   const [permsFor, setPermsFor] = useState<AdminUserRow | null>(null);
   const [adjustFor, setAdjustFor] = useState<AdminUserRow | null>(null);
   const [deleteFor, setDeleteFor] = useState<AdminUserRow | null>(null);
+  const [holdingsFor, setHoldingsFor] = useState<AdminUserRow | null>(null);
+  // Film e serie acquistati: permesso "Consultare saldi e transazioni".
+  const canSeeHoldings = hasPermission(me, 'wallet.view');
   const [deleted, setDeleted] = useState<string | null>(null);
   const setRoleM = useAdminMutation((v: { id: string; role: 'USER' | 'ADMIN' }) => api(`/admin/users/${v.id}/role`, { method: 'PATCH', body: { role: v.role } }));
   const setStatusM = useAdminMutation((v: { id: string; status: 'ACTIVE' | 'SUSPENDED' }) => api(`/admin/users/${v.id}/status`, { method: 'PATCH', body: { status: v.status } }));
@@ -160,7 +182,12 @@ export function UsersPage() {
                 {users.data?.items.map((u) => (
                   <tr key={u.id}>
                     <td>
-                      <strong>{u.username}</strong><Muted $size="0.8rem">{u.email}</Muted>
+                      {canSeeHoldings ? (
+                        <LinkButton type="button" onClick={() => setHoldingsFor(u)} title={t('admin.holders.apri')}>{u.username}</LinkButton>
+                      ) : (
+                        <strong>{u.username}</strong>
+                      )}
+                      <Muted $size="0.8rem">{u.email}</Muted>
                       {!u.emailVerifiedAt && <Badge $tone="amber" style={{ marginTop: 4 }}>{t('admin.usersPage.emailDaConfermare')}</Badge>}
                     </td>
                     <td>
@@ -179,6 +206,7 @@ export function UsersPage() {
                     <td><Muted $size="0.85rem">{formatDate(u.createdAt)}</Muted></td>
                     <td>
                       <Stack $row $gap={4} $justify="flex-end">
+                        {canSeeHoldings && <Button $size="sm" $variant="ghost" onClick={() => setHoldingsFor(u)} title={t('admin.holders.apri')} aria-label={`${t('admin.holders.apri')}: ${u.username}`} data-testid="user-holdings-open"><Film size={14} /></Button>}
                         {isSuper && u.role === 'ADMIN' && <Button $size="sm" $variant="ghost" onClick={() => setPermsFor(u)} title={t('admin.usersPage.permessi')}><KeyRound size={14} /></Button>}
                         {canAdjust && u.role !== 'SUPERADMIN' && <Button $size="sm" $variant="ghost" onClick={() => setAdjustFor(u)} title={t('admin.usersPage.rettificaSaldo')} aria-label={t('admin.usersPage.rettificaSaldoDi', { username: u.username })}><Coins size={14} /></Button>}
                         {isSuper && u.role !== 'SUPERADMIN' && u.id !== me?.id && (
@@ -199,6 +227,7 @@ export function UsersPage() {
         )}
       </Card>
       {users.data && <Pagination page={page} totalPages={users.data.totalPages} onChange={setPage} />}
+      {holdingsFor && <HoldingsModal user={holdingsFor} onClose={() => setHoldingsFor(null)} />}
       {permsFor && <PermissionsModal user={permsFor} onClose={() => setPermsFor(null)} />}
       {adjustFor && <AdjustModal user={adjustFor} onClose={() => setAdjustFor(null)} />}
       {deleteFor && <DeleteUserModal user={deleteFor} onClose={() => setDeleteFor(null)} onDeleted={(name) => { setDeleteFor(null); setDeleted(name); }} />}
