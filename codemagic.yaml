@@ -1,0 +1,43 @@
+# Build dell'app iOS nel cloud (Codemagic, con Mac) e invio su TestFlight.
+# Non serve un Mac: si avvia dal sito di Codemagic con "Start new build".
+# Guida completa: docs/IOS.md
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # Chiave API di App Store Connect aggiunta in Codemagic con questo nome
+      app_store_connect: BusterCinema
+    environment:
+      groups:
+        # Contiene CERTIFICATE_PRIVATE_KEY (chiave del certificato di distribuzione) e APP_STORE_APPLE_ID
+        - bustercinema_ios
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Dipendenze
+        script: npm ci
+      - name: Sito e progetto iOS
+        script: |
+          npm run build:prod
+          npx cap sync ios
+      - name: Numero di build (uno in più dell'ultimo su TestFlight) e Bundle ID
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          node scripts/ios-prepare.mjs $((LATEST + 1))
+      - name: Firma (certificato e profilo creati o scaricati in automatico)
+        script: |
+          BUNDLE_ID=$(node -p "require('./mobile.config.json').appId")
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build dell'app (.ipa)
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

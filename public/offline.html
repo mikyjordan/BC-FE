@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>BusterCinema — non raggiungibile</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+      font-family: -apple-system, system-ui, sans-serif; text-align: center; color: #fff;
+      background: linear-gradient(160deg, #351789, #5B2BD9 60%, #C21FB8);
+    }
+    img { width: 96px; height: 96px; border-radius: 22px; }
+    h1 { font-size: 1.4rem; margin: 18px 0 8px; }
+    p { opacity: 0.9; max-width: 320px; margin: 0 auto 22px; line-height: 1.4; }
+    button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 12px 26px; background: #E0186F; color: #fff; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="pwa-192.png" alt="" />
+    <h1>Server non raggiungibile</h1>
+    <p>Controlla la connessione a Internet (o di essere sulla rete giusta) e riprova.</p>
+    <button type="button" onclick="location.href = window.__bcSite || '/'">Riprova</button>
+  </main>
+  <script>
+    // Indirizzo del sito: lo stesso che l'app apre (capacitor.config.json → server.url)
+    try { window.__bcSite = window.Capacitor && window.Capacitor.getServerUrl ? window.Capacitor.getServerUrl() : null; } catch (e) {}
+  </script>
+</body>
+</html>
