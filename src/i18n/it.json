@@ -643,12 +643,9 @@
       "acquisti": "Acquisti",
       "stagioni": "Stagioni",
       "elimina": "Elimina definitivamente",
-      "acquirenti": "Acquirenti"
+      "movimenti": "Movimenti"
     },
     "holders": {
-      "titoloContenuto": "Acquirenti",
-      "titoloUtente": "Film e serie acquistati da {username}",
-      "apri": "Film e serie acquistati",
       "tutti": "Tutti ({n})",
       "acquistati": "Acquistati ({n})",
       "riscattati": "Riscattati ({n})",
@@ -676,6 +673,23 @@
       "esitoIncasso": "Incasso attuale {amount}",
       "esitoSenzaIncasso": "Incasso non ancora inserito",
       "utenteCancellato": "Utente cancellato"
+    },
+    "movements": {
+      "titolo": "Movimenti",
+      "titoloUtente": "Movimenti di {username}",
+      "apri": "Movimenti",
+      "perUtente": "Utenti e stato",
+      "filmESerie": "Film e serie",
+      "elenco": "Tutti i movimenti",
+      "colData": "Data",
+      "colUtente": "Utente",
+      "colTipo": "Tipo",
+      "colDescrizione": "Descrizione",
+      "colImporto": "Importo",
+      "colSaldo": "Saldo dopo",
+      "riepilogo": "{total} movimenti · spesi dagli utenti {spent} · tornati agli utenti {received}",
+      "totale": "{total} movimenti",
+      "nessuno": "Nessun movimento."
     }
   },
   "auth": {

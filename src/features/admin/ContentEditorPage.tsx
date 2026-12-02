@@ -23,7 +23,7 @@ import { NotificationSection } from './NotificationSection';
 import { DateTimeInput } from './DateTimeInput';
 import { MovieRulesSection } from './MovieRulesSection';
 import { ContentDeletionSection } from './ContentDeletionSection';
-import { HoldersTable } from './HoldersTable';
+import { MovementsPanel } from './MovementsPanel';
 import { t, tx } from '../../i18n';
 import { appNow, appNowMs } from '../../components/clock';
 
@@ -392,7 +392,7 @@ export function ContentEditorPage() {
           { id: 'pubblicazione', label: t('admin.editorTabs.pubblicazione') },
           { id: 'stagioni', label: t('admin.editorTabs.stagioni') },
         ]),
-    ...(canSeeHolders ? [{ id: 'acquirenti', label: t('admin.editorTabs.acquirenti') }] : []),
+    ...(canSeeHolders ? [{ id: 'movimenti', label: t('admin.editorTabs.movimenti') }] : []),
     ...(isSuperadmin ? [{ id: 'elimina', label: t('admin.editorTabs.elimina') }] : []),
   ];
   const goTo = (id: string) => {
@@ -446,10 +446,10 @@ export function ContentEditorPage() {
           </>
         )}
         {item && canSeeHolders && (
-          <section id="sez-acquirenti">
+          <section id="sez-movimenti">
             <Card data-testid="content-holders">
-              <h3 style={{ marginBottom: 10 }}>{t('admin.holders.titoloContenuto')}</h3>
-              <HoldersTable source={{ kind, contentId: item.id }} />
+              <h3 style={{ marginBottom: 10 }}>{t('admin.movements.titolo')}</h3>
+              <MovementsPanel source={{ kind, contentId: item.id }} />
             </Card>
           </section>
         )}

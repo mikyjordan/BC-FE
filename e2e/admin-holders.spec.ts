@@ -23,12 +23,17 @@ test('l’admin vede chi ha acquistato un film e cosa ha acquistato un utente', 
   const admin = await browser.newPage();
   await login(admin, SUPERADMIN.email, SUPERADMIN.password);
   await admin.goto(`/admin/contenuti/movies/${movie.id}`);
-  await admin.getByTestId('tab-acquirenti').click();
+  await admin.getByTestId('tab-movimenti').click();
   const holders = admin.getByTestId('content-holders');
   await expect(holders.getByRole('button', { name: 'Acquistati (1)' })).toBeVisible();
   const row = holders.getByTestId('holder-row').filter({ hasText: username });
   await expect(row).toHaveAttribute('data-status', 'OPEN');
   await expect(row).toContainText('120.000 B');
+  // elenco di tutti i movimenti del film
+  await holders.getByTestId('movements-ledger-tab').click();
+  const mov = holders.getByTestId('movement-row').filter({ hasText: username });
+  await expect(mov).toHaveAttribute('data-type', 'MOVIE_PURCHASE');
+  await expect(mov).toContainText(`Acquisto film — ${title}`);
 
   await admin.goto('/admin/utenti');
   await admin.getByLabel('Cerca utenti').fill(username);
@@ -37,4 +42,6 @@ test('l’admin vede chi ha acquistato un film e cosa ha acquistato un utente', 
   const dialog = admin.getByRole('dialog');
   await expect(dialog.getByRole('link', { name: title })).toBeVisible();
   await expect(dialog.getByTestId('holder-row').first()).toContainText('Acquistato');
+  await dialog.getByTestId('movements-ledger-tab').click();
+  await expect(dialog.getByTestId('movement-row').filter({ hasText: title })).toHaveAttribute('data-type', 'MOVIE_PURCHASE');
 });
