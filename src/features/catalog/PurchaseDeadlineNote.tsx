@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import styled from 'styled-components';
-import { Clock } from 'lucide-react';
+import { Clock } from '../../icons';
 import { formatDate, formatTime } from '../../components/format';
 import { t } from '../../i18n';
 import { appNowMs } from '../../components/clock';

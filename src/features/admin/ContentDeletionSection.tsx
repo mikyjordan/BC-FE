@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Archive, Trash2 } from 'lucide-react';
+import { Archive, Trash2 } from '../../icons';
 import { api } from '../../api/client';
 import { useAdminMutation } from '../../api/hooks';
 import type { AdminContent, ContentDeletionPreview, ContentKindPath } from '../../api/types';

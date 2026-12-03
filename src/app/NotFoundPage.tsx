@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Clapperboard } from 'lucide-react';
+import { Clapperboard } from '../icons';
 import { Button, EmptyState } from '../components/ui';
 import { t } from '../i18n';
 

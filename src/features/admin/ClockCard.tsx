@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical } from '../../icons';
 import { api, ApiError } from '../../api/client';
 import { useAdminMutation } from '../../api/hooks';
 import { Alert, Button, Card, Field, Muted, Stack } from '../../components/ui';

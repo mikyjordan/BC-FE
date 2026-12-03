@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate } from 'react-router';
 import styled from 'styled-components';
-import { Clapperboard, HandCoins, Lock, Ticket, Trophy, TrendingUp, Tv, Wallet } from 'lucide-react';
+import { Clapperboard, HandCoins, Lock, Ticket, Trophy, TrendingUp, Tv, Wallet } from '../../icons';
 import { CoinIcon } from '../../components/brand/CoinIcon';
 import { PublicHeader, SiteFooter } from '../../components/layout/SiteChrome';
 import { Poster } from '../../components/Poster';

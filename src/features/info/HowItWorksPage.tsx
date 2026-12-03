@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import styled from 'styled-components';
-import { CalendarClock, Clapperboard, HandCoins, Ticket, TrendingUp, Repeat } from 'lucide-react';
+import { CalendarClock, Clapperboard, HandCoins, Ticket, TrendingUp, Repeat } from '../../icons';
 import type { ReactNode } from 'react';
 import { CoinIcon } from '../../components/brand/CoinIcon';
 import { Alert, Card } from '../../components/ui';

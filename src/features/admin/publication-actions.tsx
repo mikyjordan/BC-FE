@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Archive, EyeOff, RotateCcw, Send } from 'lucide-react';
+import { Archive, EyeOff, RotateCcw, Send } from '../../icons';
 import { api } from '../../api/client';
 import { useAdminMutation } from '../../api/hooks';
 import type { AdminContent, ContentKindPath, PublicationStatus } from '../../api/types';

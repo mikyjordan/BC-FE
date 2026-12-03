@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import styled, { css } from 'styled-components';
-import { HandCoins } from 'lucide-react';
+import { HandCoins } from '../../icons';
 import { useFeatures, useRedeem } from '../../api/hooks';
 import type { Holding } from '../../api/types';
 import { ConfirmModal } from '../../components/Modal';

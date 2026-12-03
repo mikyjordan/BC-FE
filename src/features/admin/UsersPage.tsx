@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import styled from 'styled-components';
-import { Coins, KeyRound, ReceiptText, Search, ShieldBan, ShieldCheck, Trash2 } from 'lucide-react';
+import { Coins, KeyRound, ReceiptText, Search, ShieldBan, ShieldCheck, Trash2 } from '../../icons';
 import { api, newIdempotencyKey } from '../../api/client';
 import { useAdminMutation, useAdminPermissions, useAdminUsers, useUserDeletionPreview } from '../../api/hooks';
 import type { AdminUserRow } from '../../api/types';

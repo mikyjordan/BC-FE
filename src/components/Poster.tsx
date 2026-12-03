@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { Clapperboard, Tv } from 'lucide-react';
+import { Clapperboard, Tv } from '../icons';
 import { assetUrl } from '../api/origin';
 
 const Frame = styled.div<{ $ratio: string }>`

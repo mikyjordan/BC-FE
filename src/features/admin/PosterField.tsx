@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ImagePlus, Trash2 } from 'lucide-react';
+import { ImagePlus, Trash2 } from '../../icons';
 import { api, ApiError } from '../../api/client';
 import { Poster } from '../../components/Poster';
 import { Button, FieldError, Input, Muted, Stack } from '../../components/ui';

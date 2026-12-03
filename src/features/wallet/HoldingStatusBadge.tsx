@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { BadgeCheck, Clapperboard, Clock, HandCoins, Repeat, Undo2 } from 'lucide-react';
+import { BadgeCheck, Clapperboard, Clock, HandCoins, Repeat, Undo2 } from '../../icons';
 import type { Holding } from '../../api/types';
 import { Muted } from '../../components/ui';
 import { formatBc, formatDate } from '../../components/format';

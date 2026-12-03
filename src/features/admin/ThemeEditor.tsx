@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw } from '../../icons';
 import { Badge, Button, Input, Muted, Stack } from '../../components/ui';
 import { t } from '../../i18n';
 import { DEFAULT_COLORS, type ColorKey, type ThemeColors } from '../../theme/theme';

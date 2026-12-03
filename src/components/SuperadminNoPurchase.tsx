@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '../icons';
 import { Alert, Bc, Card, Stack } from './ui';
 import { t } from '../i18n';
 

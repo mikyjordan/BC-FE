@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTheme } from 'styled-components';
 import { t } from '../../i18n';
+import { useBranding } from '../../icons/replaceable';
 
 /**
  * Moneta Bustercoin: oro metallico, bordo zigrinato, effetto tridimensionale
@@ -10,6 +11,9 @@ export function CoinIcon({ size = 20, title = t('components.coinIcon.bustercoin'
   const id = useId().replace(/:/g, '');
   // Colori della moneta: coinLight (riflessi), coin, coinDark, coinDeep (incisioni e bordo).
   const { colors: c } = useTheme();
+  // Moneta caricata dal Superadmin
+  const custom = useBranding((s) => s.images.coin);
+  if (custom) return <img src={custom} width={size} height={size} alt={title} style={{ flexShrink: 0, objectFit: 'contain', display: 'inline-block' }} />;
   const ticks = Array.from({ length: 48 }, (_, i) => i * 7.5);
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={title} style={{ flexShrink: 0 }}>

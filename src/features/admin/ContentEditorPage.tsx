@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
 import styled, { useTheme } from 'styled-components';
-import { ArrowLeft, CalendarClock, Eye } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Eye } from '../../icons';
 import { api, ApiError } from '../../api/client';
 import { useAdminContent, useAdminMutation } from '../../api/hooks';
 import type { AdminContent, ContentKindPath } from '../../api/types';

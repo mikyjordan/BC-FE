@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag } from '../../icons';
 import { newIdempotencyKey, usePurchase, useWallet } from '../../api/hooks';
 import type { ContentKindPath, PurchaseInfo } from '../../api/types';
 import { ApiError } from '../../api/client';

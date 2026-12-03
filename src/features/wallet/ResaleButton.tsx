@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Repeat } from 'lucide-react';
+import { Repeat } from '../../icons';
 import { useSell } from '../../api/hooks';
 import type { Holding } from '../../api/types';
 import { ConfirmModal } from '../../components/Modal';

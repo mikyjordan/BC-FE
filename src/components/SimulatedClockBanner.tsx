@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import styled from 'styled-components';
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical } from '../icons';
 import { useServerClock } from '../api/hooks';
 import { syncServerClock } from './clock';
 import { formatDateTime } from './format';

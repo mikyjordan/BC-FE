@@ -1,5 +1,6 @@
 import { useTheme } from 'styled-components';
 import { t } from '../../i18n';
+import { useBranding } from '../../icons/replaceable';
 
 /**
  * Logo BusterCinema: scritta con una striscia di pellicola perforata che la incornicia.
@@ -9,6 +10,11 @@ import { t } from '../../i18n';
 export function Logo({ height = 34, compact = false, tone = 'light' }: { height?: number; compact?: boolean; tone?: 'light' | 'brand' }) {
   const { colors } = useTheme();
   const fill = tone === 'light' ? colors.onBrand : colors.primary;
+  // Logo caricato dal Superadmin (la versione compatta, se manca, resta quella di default)
+  const custom = useBranding((s) => (compact ? s.images.logoCompact : s.images.logo));
+  if (custom) {
+    return <img src={custom} alt={t('components.logo.bustercinema')} style={{ height, width: 'auto', maxWidth: '100%', display: 'block', objectFit: 'contain' }} />;
+  }
 
   if (compact) {
     return (

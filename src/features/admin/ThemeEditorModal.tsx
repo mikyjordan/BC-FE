@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { RotateCcw, Save } from 'lucide-react';
+import { RotateCcw, Save } from '../../icons';
 import { api } from '../../api/client';
 import { Modal } from '../../components/Modal';
 import { Alert, Button, Field, Input, Muted, Stack } from '../../components/ui';

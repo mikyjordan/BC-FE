@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Palette, Pencil, Trash2 } from 'lucide-react';
+import { Palette, Pencil, Trash2 } from '../../icons';
 import { api } from '../../api/client';
 import { ConfirmModal } from '../../components/Modal';
 import { Alert, Badge, Button, Card, Field, Muted, Select, Spinner, Stack } from '../../components/ui';

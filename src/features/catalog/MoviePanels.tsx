@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { BarChart3, ShoppingBag } from 'lucide-react';
+import { BarChart3, ShoppingBag } from '../../icons';
 import { ApiError } from '../../api/client';
 import { newIdempotencyKey, useHoldings, useMovieBoxOffice, usePurchase, useWallet } from '../../api/hooks';
 import type { PublicMovie } from '../../api/types';

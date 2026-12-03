@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { Check, X } from 'lucide-react';
+import { Check, X } from '../icons';
 import type { AdminContent } from '../api/types';
 import { t } from '../i18n';
 import { appNowMs } from './clock';

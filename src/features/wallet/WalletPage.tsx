@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import styled, { useTheme } from 'styled-components';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-import { Wallet as WalletIcon } from 'lucide-react';
+import { Wallet as WalletIcon } from '../../icons';
 import { MovieHoldingCard } from './MovieHoldingCard';
 import { ResaleButton } from './ResaleButton';
 import { HoldingStatusBadge } from './HoldingStatusBadge';

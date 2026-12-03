@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../../icons';
 import { api, ApiError } from '../../api/client';
 import { useAdminMutation, useAdminSeasons } from '../../api/hooks';
 import type { AdminSeason } from '../../api/types';

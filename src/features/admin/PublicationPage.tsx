@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import styled from 'styled-components';
-import { CalendarClock, Eye, Home, Pencil, Plus, Search } from 'lucide-react';
+import { CalendarClock, Eye, Home, Pencil, Plus, Search } from '../../icons';
 import { useAdminContentList, useFeatures, useStatusCounts } from '../../api/hooks';
 import type { AdminContent, ContentKindPath, PublicationStatus } from '../../api/types';
 import { Alert, Badge, Bc, Button, Card, EmptyState, Input, Muted, PageHeader, Pagination, Spinner, Stack, Tab, Tabs } from '../../components/ui';

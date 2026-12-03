@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import styled from 'styled-components';
-import { ArrowLeft, Eye, FileClock, LayoutDashboard, Settings, Users } from 'lucide-react';
+import { ArrowLeft, Eye, FileClock, LayoutDashboard, Settings, Users } from '../../icons';
 import { Logo } from '../../components/brand/Logo';
 import { SiteFooter } from '../../components/layout/SiteChrome';
 import { Badge } from '../../components/ui';

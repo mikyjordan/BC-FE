@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { X } from 'lucide-react';
+import { X } from '../icons';
 import { Button, FieldError, Stack } from './ui';
 import { t } from '../i18n';
 

@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link, useNavigate } from 'react-router';
 import styled from 'styled-components';
-import { Award, Clapperboard, Gift, Home, Info, LayoutDashboard, LogOut, Shield, Trophy, Tv, User, Wallet } from 'lucide-react';
+import { Award, Clapperboard, Gift, Home, Info, LayoutDashboard, LogOut, Shield, Trophy, Tv, User, Wallet } from '../../icons';
 import { Logo } from '../brand/Logo';
 import { Bc } from '../ui';
 import { Avatar } from '../Avatar';

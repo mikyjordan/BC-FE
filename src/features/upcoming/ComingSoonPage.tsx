@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Award, Bell, Coins, Gift, Trophy } from 'lucide-react';
+import { Award, Bell, Coins, Gift, Trophy } from '../../icons';
 import { EmptyState, PageHeader } from '../../components/ui';
 import { t } from '../../i18n';
 

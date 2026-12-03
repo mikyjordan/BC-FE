@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router';
 import styled from 'styled-components';
-import { Clapperboard, Coins, Tv } from 'lucide-react';
+import { Clapperboard, Coins, Tv } from '../../icons';
 import { useEconomy, useFeatures, useUpdateEconomy, useUpdateFeatures } from '../../api/hooks';
 import type { Features } from '../../api/types';
 import { ConfirmModal } from '../../components/Modal';
@@ -10,6 +10,7 @@ import { useAuthStore } from '../../store/auth';
 import { t } from '../../i18n';
 import { ClockCard } from './ClockCard';
 import { ThemeColorsCard } from './ThemeColorsCard';
+import { BrandingCard } from './BrandingCard';
 
 const Row = styled(Card)`
   display: flex;
@@ -121,6 +122,7 @@ export function SettingsAdminPage() {
         <Alert $tone="info">{t('admin.settingsAdminPage.conUnaSezioneDisattivataSpariscono')}</Alert>
         <EconomyCard />
         <ThemeColorsCard />
+        <BrandingCard />
         <ClockCard />
       </Stack>
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail } from 'lucide-react';
+import { Mail } from '../../icons';
 import { api } from '../../api/client';
 import { useAdminMutation, useAdminNotifications } from '../../api/hooks';
 import type { AdminContent, ContentKindPath } from '../../api/types';

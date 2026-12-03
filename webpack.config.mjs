@@ -108,7 +108,8 @@ export default (env, argv) => {
               // Solo lo "shell" statico viene messo in cache. Le API (dati economici, saldi,
               // profili) non vengono MAI salvate offline: sempre e solo dalla rete.
               include: [/\.(js|css|html|svg|png|woff2|webmanifest)$/],
-              exclude: [/\.map$/, /asset-manifest\.json$/],
+              // icone-tutte: libreria completa delle icone, scaricata solo se il Superadmin ne ha sostituita qualcuna
+              exclude: [/\.map$/, /asset-manifest\.json$/, /icone-tutte/],
               navigateFallback: '/index.html',
               navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//, /^\/health/],
               runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.startsWith('/api/'), handler: 'NetworkOnly' }],

@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock } from '../../icons';
 import { formatDateTime } from '../../components/format';
 import { t } from '../../i18n';
 

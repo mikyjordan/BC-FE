@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { LogOut, MonitorSmartphone } from 'lucide-react';
+import { LogOut, MonitorSmartphone } from '../../icons';
 import { api, clearSession } from '../../api/client';
 import { useSessions, useUpdateProfile } from '../../api/hooks';
 import { Alert, Button, Card, Checkbox, Field, Input, Muted, PageHeader, Stack } from '../../components/ui';

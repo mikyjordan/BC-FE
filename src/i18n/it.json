@@ -714,6 +714,49 @@
       "riepilogo": "{total} movimenti · spesi dagli utenti {spent} · tornati agli utenti {received}",
       "totale": "{total} movimenti",
       "nessuno": "Nessun movimento."
+    },
+    "branding": {
+      "titolo": "Logo e icone",
+      "spiegazione": "Carica dal computer le immagini che sostituiscono logo, moneta, icona della scheda del browser e icona dell’app: le vedono subito tutti gli utenti. Formati PNG, JPEG o WEBP, al massimo 5 MB (meglio con sfondo trasparente).",
+      "slot": {
+        "logo": "Logo",
+        "logoCompact": "Logo compatto",
+        "coin": "Moneta Bustercoin",
+        "favicon": "Icona della scheda (favicon)",
+        "appIcon": "Icona dell’app"
+      },
+      "hint": {
+        "logo": "Nell’header e nelle pagine di accesso. Orizzontale, sfondo trasparente, alto almeno 96 px.",
+        "logoCompact": "Versione piccola per gli spazi ridotti (telefono). Quadrata, sfondo trasparente.",
+        "coin": "Accanto a ogni importo in Bustercoin. Quadrata, sfondo trasparente.",
+        "favicon": "Nella scheda del browser. Quadrata, almeno 64×64 px.",
+        "appIcon": "Sulla schermata Home quando si installa il sito come app. PNG quadrato di almeno 512×512 px."
+      },
+      "caricataBadge": "Personalizzata",
+      "defaultBadge": "Default",
+      "carica": "Carica immagine",
+      "ripristina": "Ripristina default",
+      "caricata": "Immagine caricata: ora la vedono tutti.",
+      "ripristinata": "Immagine di default ripristinata.",
+      "troppoGrande": "File troppo grande: massimo 5 MB.",
+      "ripristinaTitolo": "Ripristinare «{name}»?",
+      "ripristinaMessaggio": "L’immagine caricata viene eliminata e il sito torna a quella di default. Potrai sempre caricarne un’altra.",
+      "iconeTitolo": "Icone dell’interfaccia",
+      "iconeSostituite": "{n} icone sostituite",
+      "iconeTutteDefault": "Tutte le icone sono quelle di default.",
+      "cambiaIcone": "Cambia icone",
+      "iconeSpiegazione": "Per sostituire un’icona scrivi il nome di un’altra (es. PiggyBank oppure piggy-bank): la vedi subito in anteprima, solo tu, e diventa visibile a tutti quando premi «Salva icone». I nomi si trovano nell’",
+      "elencoIcone": "elenco delle icone (lucide.dev)",
+      "cerca": "Cerca un’icona",
+      "nuovaIcona": "es. PiggyBank",
+      "sostituisci": "Sostituisci l’icona «{name}»",
+      "iconaInesistente": "Nessuna icona si chiama «{name}»",
+      "ripristinaIcona": "Ripristina l’icona di default «{name}»",
+      "iconeNonValide": "Nomi di icona inesistenti: {n}. Correggili per poter salvare.",
+      "iconeAnteprima": "Anteprima: le icone nuove le vedi solo tu finché non premi «Salva icone».",
+      "salvaIcone": "Salva icone",
+      "iconeDefault": "Riporta tutte ai default",
+      "iconeSalvate": "Icone salvate: ora le vedono tutti gli utenti."
     }
   },
   "auth": {

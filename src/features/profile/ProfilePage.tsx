@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
 import { z } from 'zod';
-import { Award, Camera, Gift, Settings, Trash2 } from 'lucide-react';
+import { Award, Camera, Gift, Settings, Trash2 } from '../../icons';
 import { useAvatar, useFeatures, useHoldings, useUpdateProfile, useWallet } from '../../api/hooks';
 import { Avatar } from '../../components/Avatar';
 import { Alert, Badge, Bc, Gain, Button, Card, Field, Input, Muted, PageHeader, Stack, Textarea } from '../../components/ui';

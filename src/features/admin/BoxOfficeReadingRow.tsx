@@ -1,6 +1,6 @@
 import { MAX_YEAR, MIN_YEAR } from '../../components/time';
 import { useState } from 'react';
-import { Check, Pencil, Trash2, X } from 'lucide-react';
+import { Check, Pencil, Trash2, X } from '../../icons';
 import { api, ApiError } from '../../api/client';
 import { useAdminMutation } from '../../api/hooks';
 import type { BoxOfficeReading } from '../../api/types';

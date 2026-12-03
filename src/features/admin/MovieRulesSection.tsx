@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import styled from 'styled-components';
-import { Scale } from 'lucide-react';
+import { Scale } from '../../icons';
 import { api, ApiError } from '../../api/client';
 import { useAdminMutation } from '../../api/hooks';
 import type { AdminContent } from '../../api/types';

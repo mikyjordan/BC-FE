@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Clapperboard, Search, Tv } from 'lucide-react';
+import { Clapperboard, Search, Tv } from '../../icons';
 import { useFeatures, useGenres, useMovies, useSeriesList, type CatalogFilters } from '../../api/hooks';
 import type { PublicContent } from '../../api/types';
 import { EmptyState, Grid, Input, PageHeader, Pagination, Select, Spinner, Stack, Alert } from '../../components/ui';

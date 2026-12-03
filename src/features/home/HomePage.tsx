@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import styled from 'styled-components';
-import { ChevronRight, Clapperboard, Gift, Trophy, Tv } from 'lucide-react';
+import { ChevronRight, Clapperboard, Gift, Trophy, Tv } from '../../icons';
 import { useHome, useMyMovies, useTransactions, useWallet } from '../../api/hooks';
 import { Alert, Bc, Card, Gain, EmptyState, Grid, Muted, SectionTitle, Spinner, Stack } from '../../components/ui';
 import { formatDateTime, formatNumber, formatPct, LEDGER_LABELS } from '../../components/format';

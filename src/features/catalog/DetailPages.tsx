@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import styled from 'styled-components';
-import { ArrowLeft, BarChart3 } from 'lucide-react';
+import { ArrowLeft, BarChart3 } from '../../icons';
 import { useMovie, useSeries } from '../../api/hooks';
 import type { PublicMovie, PublicSeries } from '../../api/types';
 import { Poster } from '../../components/Poster';
