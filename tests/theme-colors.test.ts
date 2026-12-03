@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { DEFAULT_COLORS, theme } from '../src/theme/theme';
 import { cleanColors, isCssColor, mergeColors } from '../src/theme/ThemeColorsProvider';
-import { colorGroups } from '../src/features/admin/ThemeColorsCard';
+import { colorGroups } from '../src/features/admin/ThemeEditor';
 
 describe('colori del sito', () => {
   it('ogni colore di default è un colore CSS valido', () => {

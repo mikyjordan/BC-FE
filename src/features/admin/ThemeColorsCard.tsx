@@ -1,296 +1,163 @@
-import { useEffect, useMemo, useState } from 'react';
-import styled from 'styled-components';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Palette, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Palette, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../api/client';
 import { ConfirmModal } from '../../components/Modal';
-import { Alert, Badge, Button, Card, Input, Muted, Spinner, Stack } from '../../components/ui';
+import { Alert, Badge, Button, Card, Field, Muted, Select, Spinner, Stack } from '../../components/ui';
 import { t } from '../../i18n';
-import { DEFAULT_COLORS, type ColorKey, type ThemeColors } from '../../theme/theme';
-import { cleanColors, isCssColor, mergeColors, THEME_QUERY_KEY, useCustomColors, useThemePreview, type ColorOverrides } from '../../theme/ThemeColorsProvider';
+import { cleanColors, mergeColors, THEME_QUERY_KEY, useCustomColors, useThemePreview, type ColorOverrides } from '../../theme/ThemeColorsProvider';
+import { sameColors, ThemeDots } from './ThemeEditor';
+import { THEME_PRESETS_KEY, ThemeEditorModal, type ThemePreset } from './ThemeEditorModal';
 
-/** Gruppi e nomi leggibili di tutti i colori del tema (ognuno compare una sola volta). */
-export function colorGroups(): Array<{ title: string; keys: Array<{ key: ColorKey; label: string }> }> {
-  return [
-    {
-      title: t('admin.themeColors.g.sfondi'),
-      keys: [
-        { key: 'bg', label: t('admin.themeColors.c.bg') },
-        { key: 'bgElevated', label: t('admin.themeColors.c.bgElevated') },
-        { key: 'surface', label: t('admin.themeColors.c.surface') },
-        { key: 'surfaceAlt', label: t('admin.themeColors.c.surfaceAlt') },
-        { key: 'surfaceHover', label: t('admin.themeColors.c.surfaceHover') },
-        { key: 'border', label: t('admin.themeColors.c.border') },
-        { key: 'borderStrong', label: t('admin.themeColors.c.borderStrong') },
-        { key: 'shadow', label: t('admin.themeColors.c.shadow') },
-        { key: 'shadowStrong', label: t('admin.themeColors.c.shadowStrong') },
-        { key: 'overlay', label: t('admin.themeColors.c.overlay') },
-        { key: 'posterStripe', label: t('admin.themeColors.c.posterStripe') },
-      ],
-    },
-    {
-      title: t('admin.themeColors.g.testi'),
-      keys: [
-        { key: 'text', label: t('admin.themeColors.c.text') },
-        { key: 'textSecondary', label: t('admin.themeColors.c.textSecondary') },
-        { key: 'textMuted', label: t('admin.themeColors.c.textMuted') },
-      ],
-    },
-    {
-      title: t('admin.themeColors.g.marchio'),
-      keys: [
-        { key: 'brand', label: t('admin.themeColors.c.brand') },
-        { key: 'brandAccent', label: t('admin.themeColors.c.brandAccent') },
-        { key: 'brandDark', label: t('admin.themeColors.c.brandDark') },
-        { key: 'brandDarker', label: t('admin.themeColors.c.brandDarker') },
-        { key: 'onBrand', label: t('admin.themeColors.c.onBrand') },
-        { key: 'onBrandMuted', label: t('admin.themeColors.c.onBrandMuted') },
-        { key: 'brandShadow', label: t('admin.themeColors.c.brandShadow') },
-        { key: 'tabIndicator', label: t('admin.themeColors.c.tabIndicator') },
-      ],
-    },
-    {
-      title: t('admin.themeColors.g.pulsanti'),
-      keys: [
-        { key: 'primary', label: t('admin.themeColors.c.primary') },
-        { key: 'primaryHover', label: t('admin.themeColors.c.primaryHover') },
-        { key: 'onPrimary', label: t('admin.themeColors.c.onPrimary') },
-        { key: 'primarySoft', label: t('admin.themeColors.c.primarySoft') },
-        { key: 'primaryText', label: t('admin.themeColors.c.primaryText') },
-        { key: 'action', label: t('admin.themeColors.c.action') },
-        { key: 'actionHover', label: t('admin.themeColors.c.actionHover') },
-        { key: 'onAction', label: t('admin.themeColors.c.onAction') },
-        { key: 'actionGlow', label: t('admin.themeColors.c.actionGlow') },
-      ],
-    },
-    {
-      title: t('admin.themeColors.g.stati'),
-      keys: [
-        { key: 'success', label: t('admin.themeColors.c.success') },
-        { key: 'successSoft', label: t('admin.themeColors.c.successSoft') },
-        { key: 'successBorder', label: t('admin.themeColors.c.successBorder') },
-        { key: 'successText', label: t('admin.themeColors.c.successText') },
-        { key: 'redeemed', label: t('admin.themeColors.c.redeemed') },
-        { key: 'onStatus', label: t('admin.themeColors.c.onStatus') },
-        { key: 'danger', label: t('admin.themeColors.c.danger') },
-        { key: 'dangerSoft', label: t('admin.themeColors.c.dangerSoft') },
-        { key: 'dangerSoftHover', label: t('admin.themeColors.c.dangerSoftHover') },
-        { key: 'dangerBorder', label: t('admin.themeColors.c.dangerBorder') },
-        { key: 'dangerText', label: t('admin.themeColors.c.dangerText') },
-      ],
-    },
-    {
-      title: t('admin.themeColors.g.avvisi'),
-      keys: [
-        { key: 'warning', label: t('admin.themeColors.c.warning') },
-        { key: 'warningStripe', label: t('admin.themeColors.c.warningStripe') },
-        { key: 'warningSoft', label: t('admin.themeColors.c.warningSoft') },
-        { key: 'warningBorder', label: t('admin.themeColors.c.warningBorder') },
-        { key: 'infoSoft', label: t('admin.themeColors.c.infoSoft') },
-        { key: 'infoBorder', label: t('admin.themeColors.c.infoBorder') },
-      ],
-    },
-    {
-      title: t('admin.themeColors.g.moneta'),
-      keys: [
-        { key: 'coinLight', label: t('admin.themeColors.c.coinLight') },
-        { key: 'coin', label: t('admin.themeColors.c.coin') },
-        { key: 'coinDark', label: t('admin.themeColors.c.coinDark') },
-        { key: 'coinDeep', label: t('admin.themeColors.c.coinDeep') },
-        { key: 'chart1', label: t('admin.themeColors.c.chart1') },
-        { key: 'chart2', label: t('admin.themeColors.c.chart2') },
-      ],
-    },
-  ];
-}
+export { colorGroups } from './ThemeEditor';
 
-const Group = styled.fieldset`
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
-  padding: 12px 14px 14px;
-  margin: 0;
-  legend { font-weight: 700; padding: 0 6px; }
-`;
+const DEFAULT = 'default';
+const CUSTOM = 'custom';
 
-const Rows = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 10px 18px;
-`;
-
-const Row = styled.div`
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: 10px;
-  align-items: center;
-  label { font-size: 0.85rem; font-weight: 600; display: block; }
-`;
-
-/** Riquadro del colore: scacchiera sotto, così si vedono anche i colori trasparenti. */
-const Swatch = styled.label<{ $color: string }>`
-  position: relative;
-  width: 44px;
-  height: 36px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  border: 1px solid ${({ theme }) => theme.colors.borderStrong};
-  background:
-    linear-gradient(${({ $color }) => $color}, ${({ $color }) => $color}),
-    repeating-conic-gradient(${({ theme }) => theme.colors.border} 0 25%, ${({ theme }) => theme.colors.surface} 0 50%) 0 0 / 12px 12px;
-  cursor: pointer;
-  overflow: hidden;
-  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-`;
-
-const ColorInput = styled(Input)`
-  padding: 5px 8px;
-  font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: 0.82rem;
-`;
-
-const isHex6 = (v: string) => /^#[0-9a-fA-F]{6}$/.test(v);
-
-/** Solo i colori diversi dal default: è quello che si salva. */
-function diffFromDefault(colors: ThemeColors): ColorOverrides {
-  const out: ColorOverrides = {};
-  for (const k of Object.keys(DEFAULT_COLORS) as ColorKey[]) {
-    if (colors[k].trim().toLowerCase() !== DEFAULT_COLORS[k].toLowerCase()) out[k] = colors[k].trim();
-  }
-  return out;
-}
-
-/** Superadmin: tutti i colori del sito, con anteprima immediata, salvataggio e ripristino dei default. */
+/**
+ * Superadmin: sceglie il tema del sito tra i temi salvati (o i colori di default), con anteprima
+ * prima di applicarlo. "Personalizza colori" apre la modale con tutti i colori.
+ */
 export function ThemeColorsCard() {
   const qc = useQueryClient();
   const custom = useCustomColors();
+  const presetsQ = useQuery({
+    queryKey: THEME_PRESETS_KEY,
+    queryFn: async () => (await api<{ presets: ThemePreset[] }>('/admin/settings/theme/presets')).presets,
+  });
   const setPreview = useThemePreview((s) => s.setPreview);
-  const saved = useMemo(() => mergeColors(custom.data ?? {}), [custom.data]);
-  const [draft, setDraft] = useState<ThemeColors>(saved);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [editor, setEditor] = useState<{ start: ColorOverrides; preset?: ThemePreset } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<ThemePreset | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Allinea la bozza ai colori salvati quando arrivano dal server.
-  useEffect(() => setDraft(saved), [saved]);
+  const current = custom.data ?? {};
+  const presets = presetsQ.data ?? [];
+  // Tema in uso: quello salvato con gli stessi colori, altrimenti default o "personalizzato".
+  const activePreset = presets.find((p) => sameColors(cleanColors(p.colors), current));
+  const isDefault = Object.keys(current).length === 0;
+  const active = activePreset?.id ?? (isDefault ? DEFAULT : CUSTOM);
+  const choice = selected ?? active;
+  const choicePreset = presets.find((p) => p.id === choice);
+  const choiceColors: ColorOverrides = choice === DEFAULT ? {} : choicePreset ? cleanColors(choicePreset.colors) : current;
+  const previewing = choice !== active;
 
-  const invalid = (Object.keys(draft) as ColorKey[]).filter((k) => !isCssColor(draft[k]));
-  const changed = (Object.keys(draft) as ColorKey[]).some((k) => draft[k].trim() !== saved[k]);
-
-  // Anteprima: i colori validi in modifica si vedono subito su tutto il sito (solo per chi modifica).
+  // Anteprima del tema scelto (solo per chi lo sta guardando), finché non lo si applica.
   useEffect(() => {
-    if (!changed) return setPreview(null);
-    setPreview(cleanColors(draft));
-  }, [draft, changed, setPreview]);
+    if (editor) return; // la modale gestisce la sua anteprima
+    setPreview(previewing ? mergeColors(choiceColors) : null);
+  }, [editor, previewing, choice, presetsQ.data, setPreview]);
   useEffect(() => () => setPreview(null), [setPreview]);
 
-  const done = (colors: Record<string, unknown>, message: string) => {
+  const applied = (colors: Record<string, unknown>, message: string) => {
     qc.setQueryData(THEME_QUERY_KEY, cleanColors(colors));
-    setPreview(null);
+    setSelected(null);
     setNotice(message);
   };
-  const save = useMutation({
-    mutationFn: () => api<{ colors: Record<string, string> }>('/admin/settings/theme', { method: 'PUT', body: { colors: diffFromDefault(draft) } }),
-    onSuccess: (r) => done(r.colors, t('admin.themeColors.salvati')),
+  const apply = useMutation({
+    mutationFn: () =>
+      choice === DEFAULT
+        ? api<{ colors: Record<string, string> }>('/admin/settings/theme', { method: 'DELETE' })
+        : api<{ colors: Record<string, string> }>(`/admin/settings/theme/presets/${choice}/apply`, { method: 'POST' }),
+    onSuccess: (r) => applied(r.colors, choice === DEFAULT ? t('admin.themeColors.ripristinati') : t('admin.themeColors.temaInUso', { name: choicePreset?.name ?? '' })),
   });
-  const reset = useMutation({
-    mutationFn: () => api<{ colors: Record<string, string> }>('/admin/settings/theme', { method: 'DELETE' }),
-    onSuccess: (r) => {
-      done(r.colors, t('admin.themeColors.ripristinati'));
-      setConfirmReset(false);
+  const remove = useMutation({
+    mutationFn: (p: ThemePreset) => api<void>(`/admin/settings/theme/presets/${p.id}`, { method: 'DELETE' }),
+    onSuccess: (_r, p) => {
+      setConfirmDelete(null);
+      setSelected(null);
+      setNotice(t('admin.themeColors.temaEliminato', { name: p.name }));
+      void qc.invalidateQueries({ queryKey: THEME_PRESETS_KEY });
     },
   });
 
-  const set = (k: ColorKey, v: string) => {
-    setNotice(null);
-    setDraft((d) => ({ ...d, [k]: v }));
-  };
-  const customCount = Object.keys(custom.data ?? {}).length;
+  const badge = activePreset
+    ? { tone: 'blue' as const, text: t('admin.themeColors.badgeTema', { name: activePreset.name }) }
+    : isDefault
+      ? { tone: 'neutral' as const, text: t('admin.themeColors.tuttiDefault') }
+      : { tone: 'blue' as const, text: t('admin.themeColors.inUso', { n: Object.keys(current).length }) };
 
   return (
     <Card data-testid="theme-colors">
-      <Stack $row $gap={10} $align="center" style={{ marginBottom: 6 }}>
+      <Stack $row $gap={10} $align="center" $wrap style={{ marginBottom: 6 }}>
         <Palette size={24} aria-hidden />
         <h2>{t('admin.themeColors.titolo')}</h2>
-        <Badge $tone={customCount ? 'blue' : 'neutral'}>{customCount ? t('admin.themeColors.inUso', { n: customCount }) : t('admin.themeColors.tuttiDefault')}</Badge>
+        <Badge $tone={badge.tone} data-testid="theme-active">{badge.text}</Badge>
       </Stack>
       <Muted $size="0.88rem" style={{ marginBottom: 14 }}>{t('admin.themeColors.spiegazione')}</Muted>
 
-      {custom.isLoading ? <Spinner /> : (
+      {custom.isLoading || presetsQ.isLoading ? <Spinner /> : (
         <Stack $gap={14}>
-          {colorGroups().map((g) => (
-            <Group key={g.title}>
-              <legend>{g.title}</legend>
-              <Rows>
-                {g.keys.map(({ key, label }) => {
-                  const value = draft[key];
-                  const ok = isCssColor(value);
-                  const isCustom = value.trim().toLowerCase() !== DEFAULT_COLORS[key].toLowerCase();
-                  return (
-                    <Row key={key}>
-                      <Swatch $color={ok ? value : 'transparent'} title={t('admin.themeColors.selettore', { label })}>
-                        <input
-                          type="color"
-                          aria-label={t('admin.themeColors.selettore', { label })}
-                          value={isHex6(value) ? value : '#000000'}
-                          onChange={(e) => set(key, e.target.value.toUpperCase())}
-                        />
-                      </Swatch>
-                      <div style={{ minWidth: 0 }}>
-                        <label htmlFor={`color-${key}`}>
-                          {label} {isCustom && <Badge $tone="blue">{t('admin.themeColors.personalizzato')}</Badge>}
-                        </label>
-                        <ColorInput
-                          id={`color-${key}`}
-                          data-testid={`color-${key}`}
-                          value={value}
-                          aria-invalid={!ok}
-                          onChange={(e) => set(key, e.target.value)}
-                        />
-                        <Muted $size="0.74rem">{ok ? (isCustom ? t('admin.themeColors.predefinito', { value: DEFAULT_COLORS[key] }) : null) : t('admin.themeColors.coloreNonValido')}</Muted>
-                      </div>
-                      <Button
-                        $variant="ghost"
-                        $size="sm"
-                        disabled={!isCustom}
-                        aria-label={t('admin.themeColors.ripristinaQuesto', { label })}
-                        title={t('admin.themeColors.ripristinaQuesto', { label })}
-                        onClick={() => set(key, DEFAULT_COLORS[key])}
-                      >
-                        <RotateCcw size={15} aria-hidden />
-                      </Button>
-                    </Row>
-                  );
-                })}
-              </Rows>
-            </Group>
-          ))}
+          <Stack $row $gap={12} $align="flex-end" $wrap>
+            <div style={{ flex: '1 1 280px', maxWidth: 460 }}>
+              <Field label={t('admin.themeColors.temaDelSito')}>
+                <Select
+                  data-testid="theme-select"
+                  value={choice}
+                  onChange={(e) => {
+                    setNotice(null);
+                    apply.reset();
+                    setSelected(e.target.value === active ? null : e.target.value);
+                  }}
+                >
+                  <option value={DEFAULT}>{t('admin.themeColors.opzioneDefault')}</option>
+                  {presets.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                  {active === CUSTOM && <option value={CUSTOM}>{t('admin.themeColors.opzionePersonalizzati')}</option>}
+                </Select>
+              </Field>
+            </div>
+            <div style={{ paddingBottom: 12 }}>
+              <ThemeDots colors={choiceColors} />
+            </div>
+          </Stack>
 
-          {changed && <Alert $tone="info">{t('admin.themeColors.modificheNonSalvate')}</Alert>}
-          {(save.error || reset.error) && <Alert $tone="error">{(save.error ?? reset.error)!.message}</Alert>}
-          {notice && !changed && <Alert $tone="success">{notice}</Alert>}
+          {presets.length === 0 && <Muted $size="0.85rem">{t('admin.themeColors.nessunTema')}</Muted>}
+          {previewing && <Alert $tone="info">{t('admin.themeColors.anteprimaTema')}</Alert>}
+          {(apply.error || presetsQ.error) && <Alert $tone="error">{(apply.error ?? presetsQ.error)!.message}</Alert>}
+          {notice && !previewing && <Alert $tone="success">{notice}</Alert>}
 
           <Stack $row $gap={10} $wrap>
-            <Button data-testid="theme-save" disabled={!changed || invalid.length > 0 || save.isPending} onClick={() => save.mutate()}>
-              {t('admin.themeColors.salva')}
+            {previewing && (
+              <>
+                <Button data-testid="theme-apply" disabled={apply.isPending} onClick={() => apply.mutate()}>
+                  {t('admin.themeColors.usaQuestoTema')}
+                </Button>
+                <Button $variant="secondary" onClick={() => setSelected(null)}>{t('admin.themeColors.annulla')}</Button>
+              </>
+            )}
+            <Button
+              data-testid="theme-customize"
+              $variant={previewing ? 'ghost' : 'primary'}
+              onClick={() => {
+                setNotice(null);
+                setEditor({ start: choiceColors, preset: choicePreset });
+              }}
+            >
+              <Pencil size={16} aria-hidden /> {choicePreset ? t('admin.themeColors.modificaColoriTema') : t('admin.themeColors.personalizza')}
             </Button>
-            <Button $variant="secondary" disabled={!changed} onClick={() => { setNotice(null); setDraft(saved); }}>
-              {t('admin.themeColors.annulla')}
-            </Button>
-            <Button data-testid="theme-reset" $variant="danger" disabled={customCount === 0 && !changed} onClick={() => { reset.reset(); setConfirmReset(true); }}>
-              <RotateCcw size={16} aria-hidden /> {t('admin.themeColors.ripristina')}
-            </Button>
+            {choicePreset && (
+              <Button data-testid="theme-delete" $variant="danger" onClick={() => { remove.reset(); setConfirmDelete(choicePreset); }}>
+                <Trash2 size={16} aria-hidden /> {t('admin.themeColors.eliminaTema')}
+              </Button>
+            )}
           </Stack>
         </Stack>
       )}
 
-      {confirmReset && (
+      {editor && <ThemeEditorModal start={editor.start} preset={editor.preset} onClose={() => { setEditor(null); setSelected(null); }} />}
+
+      {confirmDelete && (
         <ConfirmModal
-          title={t('admin.themeColors.ripristinaTitolo')}
-          message={t('admin.themeColors.ripristinaMessaggio')}
-          confirmLabel={t('admin.themeColors.ripristina')}
+          title={t('admin.themeColors.eliminaTitolo', { name: confirmDelete.name })}
+          message={t('admin.themeColors.eliminaMessaggio')}
+          confirmLabel={t('admin.themeColors.eliminaTema')}
           danger
-          pending={reset.isPending}
-          error={reset.error?.message}
-          onClose={() => setConfirmReset(false)}
-          onConfirm={() => reset.mutate()}
+          pending={remove.isPending}
+          error={remove.error?.message}
+          onClose={() => setConfirmDelete(null)}
+          onConfirm={() => remove.mutate(confirmDelete)}
         />
       )}
     </Card>
