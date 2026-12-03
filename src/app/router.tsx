@@ -11,8 +11,8 @@ import { MoviesPage, SeriesPage } from '../features/catalog/CatalogPage';
 import { MovieDetailPage, SeriesDetailPage } from '../features/catalog/DetailPages';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { SettingsPage } from '../features/profile/SettingsPage';
-import { PrivacyPage, TermsPage } from '../features/legal/LegalPages';
-import { HowItWorksPage } from '../features/info/HowItWorksPage';
+import { PrivacyContent, PrivacyPage, TermsContent, TermsPage } from '../features/legal/LegalPages';
+import { HowItWorksContent, HowItWorksPage } from '../features/info/HowItWorksPage';
 import { LandingPage } from '../features/landing/LandingPage';
 import { BuyCoinsPage, LeaderboardsPage, NotificationsPage, RewardsPage, TrophiesPage } from '../features/upcoming/ComingSoonPage';
 import { NotFoundPage } from './NotFoundPage';
@@ -44,53 +44,62 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        path: '/app',
+        // Stessa cornice (header, menu a sinistra, barra in basso) per l'app e per l'amministrazione:
+        // ogni pagina si apre nella parte destra.
         element: <AppShell />,
         children: [
-          { index: true, element: <HomePage /> },
           {
-            element: <RequireFeature feature="movies" />,
+            path: '/app',
             children: [
-              { path: 'film', element: <MoviesPage /> },
-              { path: 'film/:id', element: <MovieDetailPage /> },
+              { index: true, element: <HomePage /> },
+              {
+                element: <RequireFeature feature="movies" />,
+                children: [
+                  { path: 'film', element: <MoviesPage /> },
+                  { path: 'film/:id', element: <MovieDetailPage /> },
+                ],
+              },
+              {
+                element: <RequireFeature feature="tvSeries" />,
+                children: [
+                  { path: 'serie', element: <SeriesPage /> },
+                  { path: 'serie/:id', element: <SeriesDetailPage /> },
+                ],
+              },
+              {
+                element: <RequireWallet />,
+                children: [
+                  { path: 'portafoglio', lazy: lazyPage(wallet, (m) => m.WalletPage) },
+                  { path: 'movimenti', lazy: lazyPage(wallet, (m) => m.TransactionsPage) },
+                  { path: 'acquista-bustercoin', element: <BuyCoinsPage /> },
+                ],
+              },
+              { path: 'classifiche', element: <LeaderboardsPage /> },
+              { path: 'premi', element: <RewardsPage /> },
+              { path: 'coppe', element: <TrophiesPage /> },
+              { path: 'notifiche', element: <NotificationsPage /> },
+              { path: 'profilo', element: <ProfilePage /> },
+              { path: 'impostazioni', element: <SettingsPage /> },
+              { path: 'come-funziona', element: <HowItWorksContent inApp /> },
+              { path: 'termini', element: <TermsContent inApp /> },
+              { path: 'privacy', element: <PrivacyContent inApp /> },
             ],
           },
           {
-            element: <RequireFeature feature="tvSeries" />,
+            element: <RequireStaff />,
             children: [
-              { path: 'serie', element: <SeriesPage /> },
-              { path: 'serie/:id', element: <SeriesDetailPage /> },
-            ],
-          },
-          {
-            element: <RequireWallet />,
-            children: [
-              { path: 'portafoglio', lazy: lazyPage(wallet, (m) => m.WalletPage) },
-              { path: 'movimenti', lazy: lazyPage(wallet, (m) => m.TransactionsPage) },
-              { path: 'acquista-bustercoin', element: <BuyCoinsPage /> },
-            ],
-          },
-          { path: 'classifiche', element: <LeaderboardsPage /> },
-          { path: 'premi', element: <RewardsPage /> },
-          { path: 'coppe', element: <TrophiesPage /> },
-          { path: 'notifiche', element: <NotificationsPage /> },
-          { path: 'profilo', element: <ProfilePage /> },
-          { path: 'impostazioni', element: <SettingsPage /> },
-        ],
-      },
-      {
-        element: <RequireStaff />,
-        children: [
-          {
-            path: '/admin',
-            lazy: lazyPage(admin, (m) => m.AdminLayout),
-            children: [
-              { index: true, lazy: lazyPage(admin, (m) => m.AdminDashboard) },
-              { path: 'pubblicazione', lazy: lazyPage(admin, (m) => m.PublicationPage) },
-              { path: 'contenuti/:kind/:id', lazy: lazyPage(admin, (m) => m.ContentEditorPage) },
-              { path: 'utenti', lazy: lazyPage(admin, (m) => m.UsersPage) },
-              { path: 'audit', lazy: lazyPage(admin, (m) => m.AuditPage) },
-              { path: 'impostazioni', lazy: lazyPage(admin, (m) => m.SettingsAdminPage) },
+              {
+                path: '/admin',
+                lazy: lazyPage(admin, (m) => m.AdminLayout),
+                children: [
+                  { index: true, lazy: lazyPage(admin, (m) => m.AdminDashboard) },
+                  { path: 'pubblicazione', lazy: lazyPage(admin, (m) => m.PublicationPage) },
+                  { path: 'contenuti/:kind/:id', lazy: lazyPage(admin, (m) => m.ContentEditorPage) },
+                  { path: 'utenti', lazy: lazyPage(admin, (m) => m.UsersPage) },
+                  { path: 'audit', lazy: lazyPage(admin, (m) => m.AuditPage) },
+                  { path: 'impostazioni', lazy: lazyPage(admin, (m) => m.SettingsAdminPage) },
+                ],
+              },
             ],
           },
         ],

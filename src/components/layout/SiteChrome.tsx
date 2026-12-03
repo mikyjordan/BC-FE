@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import type { ReactNode } from 'react';
+import { Link, Navigate } from 'react-router';
 import styled from 'styled-components';
 import { Logo } from '../brand/Logo';
 import { useAuthStore } from '../../store/auth';
@@ -71,14 +72,32 @@ const FooterBar = styled.footer`
 
 /** Footer blu comune a tutte le pagine. */
 export function SiteFooter() {
+  // Dentro l'app le pagine informative si aprono nella parte destra, senza lasciare l'app.
+  const base = useAuthStore((s) => s.status === 'authenticated') ? '/app' : '';
   return (
     <FooterBar>
       <nav aria-label={t('components.siteChrome.informazioni')}>
-        <Link to="/come-funziona">{t('components.siteChrome.comeFunziona')}</Link>
-        <Link to="/termini">{t('components.siteChrome.terminiECondizioni')}</Link>
-        <Link to="/privacy">{t('components.siteChrome.privacy')}</Link>
+        <Link to={`${base}/come-funziona`}>{t('components.siteChrome.comeFunziona')}</Link>
+        <Link to={`${base}/termini`}>{t('components.siteChrome.terminiECondizioni')}</Link>
+        <Link to={`${base}/privacy`}>{t('components.siteChrome.privacy')}</Link>
       </nav>
       <p>{t('components.siteChrome.bustercoinEUnaValutaVirtuale')}</p>
     </FooterBar>
+  );
+}
+
+/**
+ * Pagina informativa pubblica (Come funziona, Termini, Privacy): chi non è entrato la vede con
+ * header e footer pubblici; chi è entrato viene portato alla stessa pagina dentro l'app.
+ */
+export function PublicInfoPage({ appPath, children }: { appPath: string; children: ReactNode }) {
+  const authed = useAuthStore((s) => s.status === 'authenticated');
+  if (authed) return <Navigate to={appPath} replace />;
+  return (
+    <>
+      <PublicHeader />
+      {children}
+      <SiteFooter />
+    </>
   );
 }

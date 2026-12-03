@@ -1,40 +1,44 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import styled from 'styled-components';
-import { PublicHeader, SiteFooter } from '../../components/layout/SiteChrome';
+import { PublicInfoPage } from '../../components/layout/SiteChrome';
 import { Alert, Card } from '../../components/ui';
 import { t } from '../../i18n';
 
-const Wrap = styled.div`
+const Wrap = styled.div<{ $inApp?: boolean }>`
   max-width: 820px;
   margin: 0 auto;
-  padding: 28px 16px 60px;
-  h1 { margin: 24px 0 16px; }
+  padding: ${({ $inApp }) => ($inApp ? '0' : '28px 16px 60px')};
+  h1 { margin: ${({ $inApp }) => ($inApp ? '0 0 16px' : '24px 0 16px')}; }
   h2 { margin: 22px 0 8px; }
   p, li { color: ${({ theme }) => theme.colors.textSecondary}; }
   ul { padding-left: 20px; }
 `;
 
-function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
+function LegalLayout({ title, children, inApp }: { title: string; children: ReactNode; inApp?: boolean }) {
   return (
-    <>
-    <PublicHeader />
-    <Wrap>
+    <Wrap $inApp={inApp}>
       <h1>{title}</h1>
       <Alert $tone="warning" style={{ marginBottom: 18 }}>{t('legal.legalPages.bozzaDaSottoporreAVerifica')}</Alert>
       <Card>{children}</Card>
       <p style={{ marginTop: 16 }}>
-        <Link to="/come-funziona" style={{ textDecoration: 'underline' }}>{t('legal.legalPages.comeFunzionaBustercinema')}</Link>
+        <Link to={inApp ? '/app/come-funziona' : '/come-funziona'} style={{ textDecoration: 'underline' }}>{t('legal.legalPages.comeFunzionaBustercinema')}</Link>
       </p>
     </Wrap>
-    <SiteFooter />
-    </>
   );
 }
 
 export function TermsPage() {
   return (
-    <LegalLayout title={t('legal.legalPages.terminiECondizioni')}>
+    <PublicInfoPage appPath="/app/termini">
+      <TermsContent />
+    </PublicInfoPage>
+  );
+}
+
+export function TermsContent({ inApp }: { inApp?: boolean }) {
+  return (
+    <LegalLayout title={t('legal.legalPages.terminiECondizioni')} inApp={inApp}>
       <h2>{t('legal.legalPages.naturaDelServizio')}</h2>
       <p>{t('legal.legalPages.bustercinemaEUnGiocoDi')}</p>
       <h2>{t('legal.legalPages.bustercoin')}</h2>
@@ -60,7 +64,15 @@ export function TermsPage() {
 
 export function PrivacyPage() {
   return (
-    <LegalLayout title={t('legal.legalPages.informativaPrivacy')}>
+    <PublicInfoPage appPath="/app/privacy">
+      <PrivacyContent />
+    </PublicInfoPage>
+  );
+}
+
+export function PrivacyContent({ inApp }: { inApp?: boolean }) {
+  return (
+    <LegalLayout title={t('legal.legalPages.informativaPrivacy')} inApp={inApp}>
       <h2>{t('legal.legalPages.datiTrattati')}</h2>
       <ul>
         <li>{t('legal.legalPages.datiDiAccountEmailNome')}</li>

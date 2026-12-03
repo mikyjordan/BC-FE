@@ -216,7 +216,7 @@ export function AppShell() {
               <Icon size={18} aria-hidden /> {label}
             </SideLink>
           ))}
-          <SideLink to="/come-funziona">
+          <SideLink to="/app/come-funziona">
             <Info size={18} aria-hidden />{' '}{t('components.appShell.comeFunziona')}</SideLink>
           {isStaff(user) && (
             <>

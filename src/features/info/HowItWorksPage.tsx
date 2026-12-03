@@ -4,16 +4,16 @@ import { CalendarClock, Clapperboard, HandCoins, Ticket, TrendingUp, Repeat } fr
 import type { ReactNode } from 'react';
 import { CoinIcon } from '../../components/brand/CoinIcon';
 import { Alert, Card } from '../../components/ui';
-import { PublicHeader, SiteFooter } from '../../components/layout/SiteChrome';
+import { PublicInfoPage } from '../../components/layout/SiteChrome';
 import { useFeatures } from '../../api/hooks';
 import { t, tx } from '../../i18n';
 import { useBonusAmounts } from './bonusTexts';
 
-const Wrap = styled.div`
+const Wrap = styled.div<{ $inApp?: boolean }>`
   max-width: 820px;
   margin: 0 auto;
-  padding: 28px 16px 60px;
-  h1 { margin: 24px 0 8px; }
+  padding: ${({ $inApp }) => ($inApp ? '0' : '28px 16px 60px')};
+  h1 { margin: ${({ $inApp }) => ($inApp ? '0 0 8px' : '24px 0 8px')}; }
   p, li { color: ${({ theme }) => theme.colors.textSecondary}; }
   ul { padding-left: 20px; margin: 8px 0 0; }
   li { margin-bottom: 4px; }
@@ -43,17 +43,24 @@ function S({ icon, title, children }: { icon: ReactNode; title: string; children
   );
 }
 
-/** Regole del gioco spiegate agli utenti (pagina pubblica). */
+/** Regole del gioco (pagina pubblica; chi è entrato la vede dentro l'app). */
 export function HowItWorksPage() {
+  return (
+    <PublicInfoPage appPath="/app/come-funziona">
+      <HowItWorksContent />
+    </PublicInfoPage>
+  );
+}
+
+/** Regole del gioco spiegate agli utenti: nella pagina pubblica o nella parte destra dell'app. */
+export function HowItWorksContent({ inApp = false }: { inApp?: boolean }) {
   const b = useBonusAmounts();
   // Le regole delle sezioni disattivate dal Superadmin non vengono mostrate.
   const features = useFeatures().data;
   const movies = !!features?.movies;
   const tvSeries = !!features?.tvSeries;
   return (
-    <>
-    <PublicHeader />
-    <Wrap>
+    <Wrap $inApp={inApp}>
       <h1>{t('info.howItWorksPage.comeFunziona')}</h1>
       <p>{t('info.howItWorksPage.bustercinemaEUnGiocoDi')}</p>
 
@@ -97,9 +104,7 @@ export function HowItWorksPage() {
         </S>
       )}
 
-      <Alert $tone="info" style={{ marginTop: 18 }}>{tx('info.howItWorksPage.consultaAncheILink', { link: <Link to="/termini" style={{ textDecoration: 'underline' }}>{t('info.howItWorksPage.terminiECondizioni')}</Link> })}</Alert>
+      <Alert $tone="info" style={{ marginTop: 18 }}>{tx('info.howItWorksPage.consultaAncheILink', { link: <Link to={inApp ? '/app/termini' : '/termini'} style={{ textDecoration: 'underline' }}>{t('info.howItWorksPage.terminiECondizioni')}</Link> })}</Alert>
     </Wrap>
-    <SiteFooter />
-    </>
   );
 }
