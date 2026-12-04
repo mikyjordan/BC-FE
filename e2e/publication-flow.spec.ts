@@ -168,10 +168,12 @@ test.describe.serial('Flusso completo: bozza → pubblicazione → acquisto', ()
     await admin.getByPlaceholder('Cerca per titolo…').fill(title);
     await admin.keyboard.press('Enter');
     await admin.getByRole('button', { name: 'Gestisci' }).first().click();
-    // La data di rilevazione è precompilata con oggi ed è modificabile
+    // "Incasso al": solo la data (senza orario), precompilata con oggi e modificabile
     const pad = (n: number) => String(n).padStart(2, '0');
     const d = new Date();
-    await expect(admin.getByLabel('Data rilevazione')).toHaveValue(new RegExp(`^${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T`));
+    const incassoAl = admin.getByLabel(/^Incasso al/);
+    await expect(incassoAl).toHaveAttribute('type', 'date');
+    await expect(incassoAl).toHaveValue(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
     await expect(admin.getByText('Spettatori')).toHaveCount(0);
     await admin.getByLabel('Nuovo incasso totale (€)').fill('600000');
     await admin.getByRole('button', { name: /Registra incasso/ }).click();
@@ -180,11 +182,12 @@ test.describe.serial('Flusso completo: bozza → pubblicazione → acquisto', ()
     await admin.getByLabel('Nuovo incasso totale (€)').fill('999999');
     await admin.getByRole('button', { name: /Registra incasso/ }).click();
     await expect(admin.getByText('Incasso aggiornato a 999.999 B.')).toBeVisible();
-    await admin.getByRole('row', { name: /999\.999 B/ }).getByRole('button', { name: /^Elimina rilevazione/ }).click();
+    await admin.getByRole('row', { name: /999\.999 B/ }).getByRole('button', { name: /^Elimina l’incasso al/ }).click();
     await admin.getByRole('dialog').getByRole('button', { name: 'Elimina', exact: true }).click();
     await expect(admin.getByText('Rilevazione eliminata. Incasso in vigore: 600.000 B.')).toBeVisible();
     // Modifica in linea della rilevazione in vigore (stesso valore, nota aggiunta)
-    await admin.getByRole('row', { name: /600\.000 B/ }).getByRole('button', { name: /^Modifica rilevazione/ }).click();
+    await admin.getByRole('row', { name: /600\.000 B/ }).getByRole('button', { name: /^Modifica l’incasso al/ }).click();
+    await expect(admin.getByLabel('Incasso al', { exact: true })).toHaveAttribute('type', 'date');
     await admin.getByRole('textbox', { name: 'Note', exact: true }).fill('Fonte: verifica E2E');
     await admin.getByRole('button', { name: 'Salva rilevazione' }).click();
     await expect(admin.getByText('Rilevazione aggiornata. Incasso in vigore: 600.000 B.')).toBeVisible();

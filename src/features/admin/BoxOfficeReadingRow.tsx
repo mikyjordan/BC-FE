@@ -1,4 +1,4 @@
-import { MAX_YEAR, MIN_YEAR } from '../../components/time';
+import { MAX_YEAR, MIN_DATE, MIN_YEAR } from '../../components/time';
 import { useState } from 'react';
 import { Check, Pencil, Trash2, X } from '../../icons';
 import { api, ApiError } from '../../api/client';
@@ -6,10 +6,10 @@ import { useAdminMutation } from '../../api/hooks';
 import type { BoxOfficeReading } from '../../api/types';
 import { ConfirmModal } from '../../components/Modal';
 import { Badge, Button, FieldError, Input, Muted, Stack } from '../../components/ui';
-import { formatBc, formatDateTime } from '../../components/format';
-import { fromLocalInput, toLocalInput } from './content-fields';
+import { formatBc, formatDate, formatDateTime } from '../../components/format';
+import { dayOf, recordedAtFromDay } from './content-fields';
 import { t, tx } from '../../i18n';
-import { appNowMs } from '../../components/clock';
+import { appNow } from '../../components/clock';
 
 /**
  * Riga dello storico incassi con modifica in linea ed eliminazione.
@@ -31,7 +31,7 @@ export function BoxOfficeReadingRow({
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [gross, setGross] = useState(String(reading.grossAmount));
-  const [when, setWhen] = useState(toLocalInput(reading.recordedAt));
+  const [when, setWhen] = useState(dayOf(reading.recordedAt));
   const [notes, setNotes] = useState(reading.notes ?? '');
   const [error, setError] = useState<string | null>(null);
   const base = `/admin/movies/${movieId}/box-office/${reading.id}`;
@@ -40,7 +40,7 @@ export function BoxOfficeReadingRow({
 
   const startEdit = () => {
     setGross(String(reading.grossAmount));
-    setWhen(toLocalInput(reading.recordedAt));
+    setWhen(dayOf(reading.recordedAt));
     setNotes(reading.notes ?? '');
     setError(null);
     setEditing(true);
@@ -50,11 +50,13 @@ export function BoxOfficeReadingRow({
     const n = Number(gross);
     if (gross === '' || !Number.isInteger(n) || n < 0) return setError(t('admin.boxOfficeReadingRow.incassoObbligatorioNumeroIntero0'));
     if (!when) return setError(t('admin.boxOfficeReadingRow.dataDiRilevazioneObbligatoria'));
-    if (!fromLocalInput(when)) return setError(t('common.dataNonValida', { min: MIN_YEAR, max: MAX_YEAR }));
-    if (new Date(fromLocalInput(when)!).getTime() > appNowMs() + 60_000) return setError(t('admin.boxOfficeReadingRow.laDataDiRilevazioneNon'));
+    if (!recordedAtFromDay(when)) return setError(t('common.dataNonValida', { min: MIN_YEAR, max: MAX_YEAR }));
+    if (when > dayOf(appNow().toISOString())) return setError(t('admin.boxOfficeReadingRow.laDataDiRilevazioneNon'));
+    // Giorno invariato: si conserva l'istante originale della rilevazione.
+    const recordedAt = when === dayOf(reading.recordedAt) ? reading.recordedAt : recordedAtFromDay(when);
     setError(null);
     update.mutate(
-      { grossAmount: n, recordedAt: fromLocalInput(when), ...(notes.trim() ? { notes: notes.trim() } : {}) },
+      { grossAmount: n, recordedAt, ...(notes.trim() ? { notes: notes.trim() } : {}) },
       {
         onSuccess: (r) => {
           setEditing(false);
@@ -68,7 +70,7 @@ export function BoxOfficeReadingRow({
   if (editing) {
     return (
       <tr>
-        <td><Input type="datetime-local" aria-label={t('admin.boxOfficeReadingRow.dataRilevazione')} value={when} onChange={(e) => setWhen(e.target.value)} style={{ minWidth: 190 }} /></td>
+        <td><Input type="date" min={MIN_DATE} max={dayOf(appNow().toISOString())} aria-label={t('admin.boxOfficeReadingRow.dataRilevazione')} value={when} onChange={(e) => setWhen(e.target.value)} style={{ minWidth: 150 }} /></td>
         <td><Input type="number" min={0} aria-label={t('admin.boxOfficeReadingRow.incasso')} value={gross} onChange={(e) => setGross(e.target.value)} style={{ minWidth: 120, textAlign: 'right' }} /></td>
         <td>
           <Stack $gap={6}>
@@ -89,7 +91,7 @@ export function BoxOfficeReadingRow({
   return (
     <tr>
       <td>
-        <Muted $size="0.85rem">{formatDateTime(reading.recordedAt)}</Muted>
+        <Muted $size="0.85rem">{formatDate(reading.recordedAt)}</Muted>
         {isCurrent && <Badge $tone="gold" style={{ marginTop: 4 }}>{t('admin.boxOfficeReadingRow.inVigore')}</Badge>}
       </td>
       <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{formatBc(reading.grossAmount)}</td>
@@ -100,8 +102,8 @@ export function BoxOfficeReadingRow({
       <td>
         {canManage && (
           <Stack $row $gap={4} $justify="flex-end">
-            <Button $size="sm" $variant="ghost" onClick={startEdit} aria-label={t('admin.boxOfficeReadingRow.modificaRilevazioneDelRecordedat', { recordedAt: formatDateTime(reading.recordedAt) })}><Pencil size={14} /></Button>
-            <Button $size="sm" $variant="ghost" onClick={() => { remove.reset(); setConfirmDelete(true); }} aria-label={t('admin.boxOfficeReadingRow.eliminaRilevazioneDelRecordedat', { recordedAt: formatDateTime(reading.recordedAt) })}><Trash2 size={14} /></Button>
+            <Button $size="sm" $variant="ghost" onClick={startEdit} aria-label={t('admin.boxOfficeReadingRow.modificaRilevazioneDelRecordedat', { recordedAt: formatDate(reading.recordedAt) })}><Pencil size={14} /></Button>
+            <Button $size="sm" $variant="ghost" onClick={() => { remove.reset(); setConfirmDelete(true); }} aria-label={t('admin.boxOfficeReadingRow.eliminaRilevazioneDelRecordedat', { recordedAt: formatDate(reading.recordedAt) })}><Trash2 size={14} /></Button>
           </Stack>
         )}
         {confirmDelete && (
@@ -109,7 +111,7 @@ export function BoxOfficeReadingRow({
             title={t('admin.boxOfficeReadingRow.eliminareQuestaRilevazione')}
             message={
               <Stack $gap={8}>
-                <span>{tx('admin.boxOfficeReadingRow.rilevazioneDelRecordedatStrong', { recordedAt: formatDateTime(reading.recordedAt), strong: <strong>{formatBc(reading.grossAmount)}</strong> })}</span>
+                <span>{tx('admin.boxOfficeReadingRow.rilevazioneDelRecordedatStrong', { recordedAt: formatDate(reading.recordedAt), strong: <strong>{formatBc(reading.grossAmount)}</strong> })}</span>
                 {isCurrent && <span>{t('admin.boxOfficeReadingRow.eLIncassoInVigore')}</span>}
                 <span>{t('admin.boxOfficeReadingRow.iRiscattiGiaEffettuatiNon')}</span>
               </Stack>

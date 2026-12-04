@@ -1,15 +1,15 @@
-import { MAX_YEAR, MIN_YEAR } from '../../components/time';
+import { MAX_YEAR, MIN_DATE, MIN_YEAR } from '../../components/time';
 import { useState } from 'react';
 import { api, ApiError } from '../../api/client';
 import { useAdminBoxOffice, useAdminMutation } from '../../api/hooks';
 import type { AdminContent } from '../../api/types';
 import { Alert, Bc, Button, Card, Field, Input, Muted, Stack, Table, TableScroll } from '../../components/ui';
-import { formatBc, formatDateTime } from '../../components/format';
+import { formatBc, formatDate } from '../../components/format';
 import { hasPermission, useAuthStore } from '../../store/auth';
-import { fromLocalInput, toLocalInput } from './content-fields';
+import { dayOf, recordedAtFromDay } from './content-fields';
 import { BoxOfficeReadingRow } from './BoxOfficeReadingRow';
 import { t, tx } from '../../i18n';
-import { appNow, appNowMs } from '../../components/clock';
+import { appNow } from '../../components/clock';
 
 /**
  * Incasso del film (1 € = 1 B). Ogni inserimento è una rilevazione, modificabile o eliminabile.
@@ -25,10 +25,8 @@ export function BoxOfficeSection({ movie }: { movie: AdminContent }) {
   const win = history.data?.window;
   const editable = can && !!win?.editable;
   const [gross, setGross] = useState('');
-  // La data di rilevazione parte sempre da "adesso" ed è modificabile.
-  const [when, setWhen] = useState(() => toLocalInput(appNow().toISOString()));
-  // Se l'operatore non modifica la data si usa l'istante esatto dell'invio (il campo ha precisione al minuto).
-  const [whenTouched, setWhenTouched] = useState(false);
+  // "Incasso al": solo il giorno, precompilato con oggi (oggi = istante dell'invio).
+  const [when, setWhen] = useState(() => dayOf(appNow().toISOString()));
   const [notes, setNotes] = useState('');
   const [saved, setSaved] = useState<string | null>(null);
   const mutation = useAdminMutation((body: Record<string, unknown>) => api<{ becomesCurrent: boolean }>(`/admin/movies/${movie.id}/box-office`, { method: 'POST', body }));
@@ -43,8 +41,8 @@ export function BoxOfficeSection({ movie }: { movie: AdminContent }) {
     if (gross === '') e.grossAmount = t('admin.boxOfficeSection.lIncassoEObbligatorio');
     else if (!Number.isInteger(amount) || amount < 0) e.grossAmount = t('admin.boxOfficeSection.inserisciUnNumeroInteroMaggiore');
     if (!when) e.recordedAt = t('admin.boxOfficeSection.laDataDiRilevazioneE');
-    else if (!fromLocalInput(when)) e.recordedAt = t('common.dataNonValida', { min: MIN_YEAR, max: MAX_YEAR });
-    else if (new Date(fromLocalInput(when)!).getTime() > appNowMs() + 60_000) e.recordedAt = t('admin.boxOfficeSection.laDataDiRilevazioneNon');
+    else if (!recordedAtFromDay(when)) e.recordedAt = t('common.dataNonValida', { min: MIN_YEAR, max: MAX_YEAR });
+    else if (when > dayOf(appNow().toISOString())) e.recordedAt = t('admin.boxOfficeSection.laDataDiRilevazioneNon');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -56,7 +54,7 @@ export function BoxOfficeSection({ movie }: { movie: AdminContent }) {
     mutation.mutate(
       {
         grossAmount: amount,
-        recordedAt: whenTouched ? fromLocalInput(when) : appNow().toISOString(),
+        recordedAt: recordedAtFromDay(when),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       },
       {
@@ -64,8 +62,7 @@ export function BoxOfficeSection({ movie }: { movie: AdminContent }) {
           const res = r as { becomesCurrent: boolean };
           setSaved(res.becomesCurrent ? t('admin.boxOfficeSection.incassoAggiornatoAAmount', { amount: formatBc(amount) }) : t('admin.boxOfficeSection.rilevazioneSalvataNelloStoricoData'));
           setGross('');
-          setWhen(toLocalInput(appNow().toISOString()));
-          setWhenTouched(false);
+          setWhen(dayOf(appNow().toISOString()));
           setNotes('');
           void history.refetch();
         },
@@ -85,7 +82,7 @@ export function BoxOfficeSection({ movie }: { movie: AdminContent }) {
           <Muted>{t('admin.boxOfficeSection.incassoInVigore')}</Muted>
           {movie.latestGross != null ? <Bc value={movie.latestGross} size={16} /> : <Muted>{t('admin.boxOfficeSection.nessuno')}</Muted>}
         </Stack>
-        {movie.latestGrossAt && <Muted $size="0.75rem">{tx('admin.boxOfficeSection.rilevatoIlLatestgrossat', { latestGrossAt: formatDateTime(movie.latestGrossAt) })}</Muted>}
+        {movie.latestGrossAt && <Muted $size="0.75rem">{tx('admin.boxOfficeSection.rilevatoIlLatestgrossat', { latestGrossAt: formatDate(movie.latestGrossAt) })}</Muted>}
 
         {win && !win.editable && (
           <Alert $tone={win.code === 'BOX_OFFICE_CLOSED' ? 'success' : 'warning'} data-testid="box-office-window">{win.message}</Alert>
@@ -104,7 +101,7 @@ export function BoxOfficeSection({ movie }: { movie: AdminContent }) {
             <Stack $row $gap={10} $wrap>
               <div style={{ flex: '1 1 200px' }}>
                 <Field label={t('admin.boxOfficeSection.dataRilevazione')} hint={t('admin.boxOfficeSection.precompilataConLaDataE')} error={errors.recordedAt}>
-                  <Input type="datetime-local" required aria-invalid={!!errors.recordedAt} value={when} onChange={(e) => { setWhen(e.target.value); setWhenTouched(true); }} />
+                  <Input type="date" required min={MIN_DATE} max={dayOf(appNow().toISOString())} aria-invalid={!!errors.recordedAt} value={when} onChange={(e) => setWhen(e.target.value)} />
                 </Field>
               </div>
             </Stack>

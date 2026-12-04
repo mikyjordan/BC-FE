@@ -1,4 +1,5 @@
-import { fromItalyInput, toItalyInput } from '../../components/time';
+import { appNow } from '../../components/clock';
+import { fromItalyInput, isValidDate, italyToday, toItalyInput } from '../../components/time';
 import type { AdminContent, ContentKindPath } from '../../api/types';
 import { t } from '../../i18n';
 
@@ -120,3 +121,13 @@ export function toPayload(kind: ContentKindPath, values: FormValues) {
 export const toLocalInput = (iso: string | null | undefined) => toItalyInput(iso);
 /** Il valore del campo è inteso come ora italiana. */
 export const fromLocalInput = (v: string) => fromItalyInput(v);
+
+/**
+ * Data dell'incasso ("incasso al"): si sceglie solo il giorno. Oggi = istante attuale;
+ * un giorno passato = fine di quel giorno (23:59 ora italiana), così l'ordine resta corretto.
+ */
+export const dayOf = (iso: string | null | undefined) => toItalyInput(iso).slice(0, 10);
+export function recordedAtFromDay(day: string): string | null {
+  if (!isValidDate(day)) return null;
+  return day === italyToday() ? appNow().toISOString() : fromItalyInput(`${day}T23:59`);
+}
